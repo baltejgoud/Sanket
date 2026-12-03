@@ -3,7 +3,6 @@ import { ArrowDown, ArrowUpRight, X } from 'lucide-react';
 import { LangContext, dict, type Lang } from './i18n';
 import { Header } from './components/Header';
 import { Toaster } from './components/Toast';
-import { Cursor } from './components/Cursor';
 import { palette, paletteInput, preloadPalette } from './lib/paletteBus';
 import { track } from './lib/analytics';
 import { finePointer, focusSection, useMagnetic } from './lib/kinetic';
@@ -13,7 +12,7 @@ import type { Facility } from './campus/timeline';
 import { storyCopy as narrative } from './campus/storyCopy';
 import { guideCopy } from './campus/guideCopy';
 import { sceneCopy } from './campus/sceneCopy';
-import { ConveyorCue, KineticTitle } from './campus/Kinetic';
+import { KineticTitle } from './campus/Kinetic';
 import { Contact } from './campus/Contact';
 
 const Palette = lazy(() => import('./components/Palette'));
@@ -50,7 +49,7 @@ function Journey({ lang, openTool }: { lang: Lang; openTool: (t: number) => void
         <KineticTitle id="hero-title" lines={n.intro} lang={lang} pointer />
         <p className="story-lead k-rise" style={delay(520)}>{n.introBody}</p>
         <div className="hero-paths k-rise" style={delay(660)}><a ref={begin} className="story-begin" href="#warehouse">{n.begin}<ArrowDown size={18} aria-hidden="true" /></a><a className="hero-shortcut" href="#forecast">{guide.skip}<ArrowUpRight size={16} aria-hidden="true" /></a></div>
-        <p className="story-controls-hint k-rise" style={delay(820)}><ConveyorCue />{scene.hint}{fine && <span className="hint-lens"> · {scene.lens}</span>}</p>
+        <p className="story-controls-hint k-rise" style={delay(820)}>{scene.hint}{fine && <span className="hint-lens"> · {scene.lens}</span>}</p>
         <p className="story-fallback-note" role="status">{dataSaver() ? <>{guide.saver} <button className="load-3d" onClick={() => window.dispatchEvent(new Event(LOAD_3D))}>{guide.saverLoad}</button></> : guide.fallback}</p>
       </div></div>
     </section>
@@ -137,6 +136,5 @@ export default function App() {
       <Suspense fallback={<p role="status">Loading…</p>}>{tool === 0 ? <Sandbox /> : tool === 1 ? <ROI /> : tool === 2 ? <Integrations /> : null}</Suspense>
     </dialog>
     <Toaster />
-    <Cursor fieldLabel="" />
   </LangContext.Provider>;
 }

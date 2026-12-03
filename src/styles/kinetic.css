@@ -37,6 +37,10 @@
 .k-title .k-line:first-child { --kw: var(--kw1) }
 .k-title .k-line:nth-child(2) { --kw: var(--kw2) }
 .campus-story .story-copy .k-title > .k-line:first-child { color: #f1eee5; margin: 0 }
+/* Tiro Telugu needs room above and below the baseline on each animated line. */
+.campus-story.lang-te .hero-copy h1 { font-size: clamp(28px, min(5.3vw, 8.8svh), 76px); line-height: 1.6; letter-spacing: normal }
+.campus-story.lang-te .hero-copy h1 > .k-line { line-height: inherit; letter-spacing: inherit }
+.lang-te .k-title .word { overflow: visible }
 .k-title .word > span { --ks: 1; font-variation-settings: 'wght' calc(var(--kw) - var(--ks) * 260), 'wdth' calc(100 - var(--ks) * 24) }
 .k-title.is-in .word > span { animation: carton 780ms both, k-settle 1150ms var(--ease-settle) both; animation-delay: calc(var(--i, 0) * 55ms), calc(var(--i, 0) * 55ms + 140ms) }
 .k-title .k-ch { font-variation-settings: 'wght' calc(var(--kw) - var(--ks) * 260 + var(--p) * 220), 'wdth' calc(100 - var(--ks) * 24 + var(--p) * 7) }
@@ -52,16 +56,6 @@
 .hero-copy .k-title .k-line:nth-child(2) { translate: 0 calc(var(--hero-scroll, 0) * -34px) }
 .hero-copy .story-lead { translate: 0 calc(var(--hero-scroll, 0) * -18px) }
 .hero-copy .hero-paths { translate: 0 calc(var(--hero-scroll, 0) * -8px) }
-
-/* A carton rides the belt down and drops off the end, beside the scroll hint. */
-.conveyor { position: relative; display: inline-block; width: 12px; height: 30px; margin-right: 12px; vertical-align: -10px }
-.conveyor::before { content: ''; position: absolute; left: 50%; top: 5px; bottom: 5px; width: 1px; background: linear-gradient(#6c725f, #2c3128) }
-.conveyor-roller { position: absolute; left: 50%; width: 7px; height: 7px; margin-left: -3.5px; border: 1px solid #6c725f; border-radius: 50% }
-.conveyor-roller:first-child { top: 0 }
-.conveyor-roller:last-child { bottom: 0 }
-.conveyor-carton { position: absolute; left: 50%; top: 3px; width: 7px; height: 6px; margin-left: -3.5px; border-radius: 1px; background: #ff6b25; box-shadow: 0 0 10px #ff6b2566; animation: k-convey 2.4s cubic-bezier(.45, 0, .55, 1) 1.4s infinite both }
-@keyframes k-convey { 0% { transform: none; opacity: 0 } 12% { opacity: 1 } 70% { transform: translateY(17px); opacity: 1 } 84%,100% { transform: translateY(23px) scale(.6); opacity: 0 } }
-.campus-fallback ~ .campus-story .conveyor { display: none }
 
 /* ---------- Micro-interactions ---------- */
 .story-begin { position: relative }
@@ -151,15 +145,13 @@
 }
 
 /* ---------- Calm mode and reduced motion: final states, nothing moving on its own ---------- */
-.is-calm :is(.k-type, .k-type::after, .k-rise, .k-title .word > span, .conveyor-carton, .clock-dot, .story-card-deck .story-detail-card, .story-detail-card > *, .contact-wordmark) { animation: none !important }
+.is-calm :is(.k-type, .k-type::after, .k-rise, .k-title .word > span, .clock-dot, .story-card-deck .story-detail-card, .story-detail-card > *, .contact-wordmark) { animation: none !important }
 .is-calm .k-title .word > span { --ks: 0; transform: none }
 .is-calm .k-type::after { display: none }
-.is-calm .conveyor-carton { transform: translateY(9px) }
 @media (prefers-reduced-motion: reduce) {
   .k-title .word > span { --ks: 0 }
   .k-type { animation: none; clip-path: none }
   .k-type::after { display: none }
-  .conveyor-carton { animation: none; transform: translateY(9px) }
   .clock-dot { animation: none }
   .campus-label,.campus-label::before { transition: none }
   .contact-wordmark { animation: none }

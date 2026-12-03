@@ -75,8 +75,3 @@ export function KineticTitle({ as: Tag = 'h1', id, lines, lang, play = 'mount', 
     <span className="sr-only">{lines.join(' ')}</span>
   </Tag>;
 }
-
-/** A scroll cue drawn as a short conveyor: a carton rides down the belt and drops off the end. */
-export function ConveyorCue() {
-  return <span className="conveyor" aria-hidden="true"><i className="conveyor-roller" /><i className="conveyor-carton" /><i className="conveyor-roller" /></span>;
-}

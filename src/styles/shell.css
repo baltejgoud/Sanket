@@ -331,66 +331,6 @@
 }
 
 
-/* ---------- Cursor annotation ---------- */
-.cursor {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 90;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-.cursor.is-on {
-  opacity: 1;
-}
-.cursor-ring {
-  position: absolute;
-  left: -18px;
-  top: -18px;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1px solid rgb(236 232 223 / 0.55);
-  transition:
-    transform 0.35s var(--ease-settle),
-    border-color 0.3s,
-    background-color 0.3s;
-  mix-blend-mode: difference;
-}
-.cursor.is-hover .cursor-ring {
-  transform: scale(1.5);
-  border-color: var(--bone);
-}
-.cursor.is-label .cursor-ring {
-  transform: scale(0.45);
-  background: var(--signal);
-  border-color: var(--signal);
-  mix-blend-mode: normal;
-}
-.cursor.is-down .cursor-ring {
-  transform: scale(0.7);
-}
-.cursor-label {
-  position: absolute;
-  left: 18px;
-  top: 10px;
-  padding: 5px 9px;
-  border-radius: 3px;
-  background: var(--signal);
-  color: var(--ink);
-  white-space: nowrap;
-  opacity: 0;
-  transform: translateX(-6px);
-  transition:
-    opacity 0.25s,
-    transform 0.35s var(--ease-settle);
-}
-.cursor.is-label .cursor-label {
-  opacity: 1;
-  transform: none;
-}
-
 /* ---------- Poster mode (used to render the static fallback) ---------- */
 
 /* The chapter links need ~1200px beside the actions; below that they live in the index dialog. */
