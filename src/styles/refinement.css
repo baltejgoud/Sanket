@@ -56,3 +56,45 @@
   .card-progress button,.card-actions button,.card-actions button svg { transition:none !important }
   .card-actions button[data-scene-focus=next]:hover svg { transform:none }
 }
+
+/* Shared surfaces for narrative, projected instrumentation and walkthrough controls. */
+:root {
+  --instrument-surface: #151d21;
+  --instrument-edge: #3a474e;
+  --instrument-text: #edf2f2;
+  --instrument-secondary: #becbd0;
+  --instrument-radius: 9px;
+}
+.campus-stage[data-story-chapter]:not([data-story-chapter=signal]):not([data-story-chapter=contact]) {
+  background-color:#10171a;
+  background-image:radial-gradient(ellipse at 65% 52%, #23313a66, transparent 68%),
+    linear-gradient(#92aabb0a 1px,transparent 1px),linear-gradient(90deg,#92aabb0a 1px,transparent 1px);
+  background-size:auto,48px 48px,48px 48px;
+}
+.campus-stage:not([data-story-chapter=signal]):not([data-story-chapter=contact]) .campus-shade {
+  background:linear-gradient(180deg,#0b1014aa,transparent 30%,transparent 85%,#0b101488);
+}
+.site-header.is-scrolled {background:#101619;border-bottom-color:var(--instrument-edge)}
+.campus-story .story-detail-card {
+  background:linear-gradient(145deg,#1d282d,var(--instrument-surface) 75%);
+  color:var(--instrument-text); border-color:var(--instrument-edge);
+  border-radius:var(--instrument-radius); box-shadow:0 12px 32px #040a0c55; backdrop-filter:none;
+}
+.campus-story .card-explanation>p {color:var(--instrument-secondary)}
+.campus-story .card-heading h3 {color:var(--instrument-text);font-weight:610}
+.story-detail-card .card-progress {background:#11191d;border-color:var(--instrument-edge)}
+.story-detail-card .card-progress button[aria-current=step] {background:#293338;border-color:#70828c}
+.story-detail-card .card-progress button small {color:#d0dce0}
+.campus-story .card-actions button[data-scene-focus=next] {color:#161c1e;background:var(--card-accent);border-color:transparent;font-weight:650}
+.campus-story .card-actions button[data-scene-focus=next]:hover {background:var(--instrument-text)}
+/* Plate parts in the document layout (no WebGL, loading, short landscape); plates.css composes them beside the 3D. */
+.story-detail-card { grid-auto-flow:dense }
+.card-kicker .plate-no { color:var(--card-accent); margin-right:10px }
+.card-kicker .plate-label { flex:1 }
+.plate-rule,.plate-badge,.flow-carton,.duel-days,.duel-axis,.vs-gauge,.signal-lines,.card-progress .tick { display:none }
+.card-heading h3>span { display:block }
+.plate-sig { grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 24px; margin:0; padding:0; list-style:none; font-size:13px; color:#d5dfe3 }
+.plate-sig p,.plate-sig ol,.plate-sig ul { margin:0; padding:0; list-style:none; display:flex; flex-wrap:wrap; gap:6px 18px }
+.plate-sig .fig { font:600 30px/1 var(--font-display); letter-spacing:-.03em; color:var(--instrument-text); margin-right:8px }
+.fig-unit,.ro-label,.ro-note,.sig-route,.signal-hub { font:10px/1.5 var(--font-mono); letter-spacing:.06em; color:#a9b7bb }
+.cue-glyph { flex:none; width:18px; height:18px; fill:none; stroke:var(--card-accent); stroke-width:1.5 }

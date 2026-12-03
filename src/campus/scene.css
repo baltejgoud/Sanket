@@ -108,12 +108,6 @@
 .price-flap .rd::after { content: ''; position: absolute; inset: 50% 0 auto; height: 1px; background: #0008 }
 @keyframes tag-swing { 0% { rotate: -22deg } 35% { rotate: 6deg } 60% { rotate: -6deg } 80% { rotate: 1deg } 100% { rotate: -4deg } }
 
-/* With the figures drawn in the scene, the reading card drops its data column on wider screens. */
-@media (min-width: 1001px) {
-  .campus-ready ~ .campus-story .story-detail-card.with-brief { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr) }
-  .campus-ready ~ .campus-story .with-brief .solution-brief { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; border: 0 }
-}
-
 @media (max-width: 759px) {
   .scene-panel { width: 186px; padding: 10px 11px }
   .panel-title { font-size: 8px; margin-bottom: 6px }
@@ -146,7 +140,7 @@
   .campus-ready ~ .campus-story [data-expanded=false] .model-cue { display: none }
   .campus-ready ~ .campus-story [data-expanded=false] .card-explanation > p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden }
   .campus-ready ~ .campus-story [data-expanded=false] .card-actions > button:not([data-scene-focus]):not(.card-more) { display: none }
-  .campus-ready ~ .campus-story [data-expanded=false] .solution-brief { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; border: 0 }
+  .campus-ready ~ .campus-story [data-expanded=false] .plate-sig { display: none }
   .campus-ready .campus-caption { font-size: 7px; bottom: 5px }
 }
 

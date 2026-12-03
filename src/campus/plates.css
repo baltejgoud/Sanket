@@ -1,0 +1,429 @@
+/* Scene plates (StoryCards.tsx, PlateParts.tsx): how each scene of the walkthrough sits beside the
+   3D warehouse. Loaded with the WebGL engine chunk, so the first paint never pays for it; the
+   document layout (no WebGL, loading, short landscape) keeps the plain cards in campus.css.
+
+   One system, four compositions:
+   02 Your warehouse  editorial, lower left: a flow line, then a legend of the racks
+   03 The problem     an alert file, upper left: countdown, empty gauge, a two-rack comparison
+   04 What we do      SANKET's own instrument, mirrored to the right: signal hub and plan readouts
+   05 How it works    a process rail docked along the bottom, the scene above it
+   The camera reads the plate's box (engine.ts) and reframes the warehouse into the open side. */
+
+@media (min-height: 521px) {
+  .campus-ready ~ .campus-story {
+    --plate-w: clamp(330px, 27vw, 430px);
+    --ink: #0b1013; --p-text: #eef2f0; --p-soft: #bcc8c8; --p-faint: #8e9c9c; --hair: #ffffff1c;
+    --accent: #ffac7d;
+  }
+  .campus-ready ~ .campus-story .problem-section { --accent: #ff8a4d }
+  .campus-ready ~ .campus-story .solution-section { --accent: #a8e6ce }
+
+  /* ---------- The plate ---------- */
+  .campus-ready ~ .campus-story .story-detail-card {
+    --tone-c: var(--accent);
+    /* 0 → 1 while this scene is read: fills the spine, the index rule and the current step. */
+    --local: clamp(0, calc(var(--beat-progress, 0) * var(--n, 1) - var(--i, 0)), 1);
+    position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start;
+    grid-template-areas: "head" "sig" "body" "cue" "act" "rail";
+    gap: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none;
+    overflow: visible; color: var(--p-text); animation: none;
+  }
+  .campus-ready ~ .campus-story .story-detail-card[hidden] { display: none }
+  .campus-ready ~ .campus-story .story-detail-card[data-tone=signal] { --tone-c: #ff8a4d }
+  .campus-ready ~ .campus-story .story-detail-card[data-tone=mint] { --tone-c: #a8e6ce }
+  .campus-ready ~ .campus-story .story-detail-card[data-tone=amber] { --tone-c: #f3bd73 }
+  .campus-ready ~ .campus-story .story-detail-card::before { content: none }
+  .campus-ready ~ .campus-story .card-heading { grid-area: head; padding: 0; margin: 0 }
+  .campus-ready ~ .campus-story .plate-sig { grid-area: sig }
+  .campus-ready ~ .campus-story .card-explanation { display: contents }
+  .campus-ready ~ .campus-story .card-explanation > p { grid-area: body }
+  .campus-ready ~ .campus-story .model-cue { grid-area: cue }
+  .campus-ready ~ .campus-story .card-actions { grid-area: act }
+  .campus-ready ~ .campus-story .story-detail-card .card-progress { grid-area: rail }
+
+  /* Index: chapter.scene, the scene's name, a rule that fills as it is read, the count. */
+  .campus-ready ~ .campus-story .card-kicker { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; font: 500 10px/1.2 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--p-faint) }
+  .campus-ready ~ .campus-story .plate-no { display: inline-flex; align-items: center; margin: 0; color: var(--accent); font-size: 11px; font-weight: 600; letter-spacing: .04em }
+  .campus-ready ~ .campus-story .plate-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--p-soft) }
+  .campus-ready ~ .campus-story .plate-rule { display: block; position: relative; flex: 1 1 24px; height: 1px; background: var(--hair) }
+  .campus-ready ~ .campus-story .plate-rule > i { position: absolute; inset: 0; background: var(--accent); transform-origin: 0 50%; scale: var(--local) 1 }
+  .campus-ready ~ .campus-story .card-scene-count { color: var(--p-faint); font: inherit; letter-spacing: .08em }
+  .campus-ready ~ .campus-story .plate-badge { display: none }
+
+  .campus-ready ~ .campus-story .card-heading h3 { max-width: none; margin: 0; font: 560 clamp(27px, 2.3vw, 38px)/1.05 var(--font-display); letter-spacing: -.035em; color: var(--p-text); text-wrap: balance }
+  .campus-ready ~ .campus-story:is(.lang-hi, .lang-te) .card-heading h3 { font-size: clamp(22px, 1.9vw, 30px); line-height: 1.38; letter-spacing: 0; font-weight: 500 }
+  .campus-ready ~ .campus-story .card-explanation > p { max-width: none; margin: 18px 0 0; font-size: 15px; line-height: 1.62; color: var(--p-soft); text-wrap: pretty }
+  .campus-ready ~ .campus-story:is(.lang-hi, .lang-te) .card-explanation > p { font-size: 14.5px; line-height: 1.75 }
+
+  /* Rack codes in the rack's colour, as tagged in the model; figures set bright. */
+  .campus-ready ~ .campus-story .rack-code { display: inline-block; margin: 0 .06em; padding: .08em .42em; border-radius: 3px; background: var(--code, #d9dccf); color: #0c1012; font: 600 .78em/1.3 var(--font-mono); letter-spacing: .02em; vertical-align: .1em }
+  .campus-ready ~ .campus-story [data-code="1"] { --code: #ff7a3d }
+  .campus-ready ~ .campus-story [data-code="2"] { --code: #a8e6ce }
+  .campus-ready ~ .campus-story [data-code="3"] { --code: #f3bd73 }
+  .campus-ready ~ .campus-story .num { font-weight: 600; color: var(--p-text); font-variant-numeric: tabular-nums }
+
+  /* ---------- Signature elements ---------- */
+  .campus-ready ~ .campus-story .plate-sig { display: block; margin: 22px 0 0; padding: 0; font-size: 13px; color: var(--p-soft) }
+  .campus-ready ~ .campus-story .plate-sig p,
+  .campus-ready ~ .campus-story .plate-sig ol,
+  .campus-ready ~ .campus-story .plate-sig ul { display: block; gap: 0; margin: 0; padding: 0; list-style: none }
+  .campus-ready ~ .campus-story .plate-sig .fig { display: inline-flex; margin: 0; font: 620 clamp(46px, 4.3vw, 68px)/.92 var(--font-display); letter-spacing: -.055em; color: var(--p-text); font-variant-numeric: tabular-nums }
+  .campus-ready ~ .campus-story .fig-chars { display: inline-flex }
+  .campus-ready ~ .campus-story .fig-chars > span { display: inline-block; animation: fig-rise .9s var(--ease-settle) both; animation-delay: calc(160ms + var(--k) * 55ms) }
+  .campus-ready ~ .campus-story .fig-unit { font: 500 10px/1.4 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--p-faint) }
+  .campus-ready ~ .campus-story:is(.lang-hi, .lang-te) .fig-unit { font-size: 11px; letter-spacing: .02em }
+
+  /* Flow: arrive → store → dispatch, with a carton travelling the line. */
+  .campus-ready ~ .campus-story .sig-flow { position: relative; padding-top: 2px }
+  .campus-ready ~ .campus-story .sig-flow ol { position: relative; display: flex; justify-content: space-between }
+  .campus-ready ~ .campus-story .sig-flow ol::before { content: ''; position: absolute; left: 6px; right: 6px; top: 6px; border-top: 1px dashed #ffffff3a }
+  .campus-ready ~ .campus-story .sig-flow li { position: relative; display: grid; justify-items: start; gap: 12px; font: 500 10px/1.3 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--p-soft) }
+  .campus-ready ~ .campus-story .sig-flow li:nth-child(2) { justify-items: center }
+  .campus-ready ~ .campus-story .sig-flow li:last-child { justify-items: end }
+  .campus-ready ~ .campus-story .sig-flow li > i { width: 12px; height: 12px; border: 1px solid var(--accent); background: var(--ink); rotate: 45deg }
+  .campus-ready ~ .campus-story .flow-carton { display: block; position: absolute; left: 2px; right: 10px; top: 4px; height: 8px; animation: carton-run 6s cubic-bezier(.6, 0, .3, 1) infinite }
+  .campus-ready ~ .campus-story .flow-carton::before { content: ''; position: absolute; top: 0; left: 0; width: 8px; height: 8px; background: var(--accent); box-shadow: 0 0 12px var(--accent) }
+
+  /* Legend: the racks as they are tagged in the model. */
+  .campus-ready ~ .campus-story .sig-legend { border-top: 1px solid var(--hair) }
+  .campus-ready ~ .campus-story .sig-legend li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 9px 0; border-bottom: 1px solid var(--hair); animation: part-in .6s var(--ease-settle) both; animation-delay: calc(220ms + var(--k) * 90ms) }
+  .campus-ready ~ .campus-story .sig-legend .rack-code { padding: .25em .5em; font-size: 10px }
+  .campus-ready ~ .campus-story .sig-legend li > span { font-size: 14px; color: var(--p-text) }
+  .campus-ready ~ .campus-story .sig-legend small { margin-left: auto; font: 500 10px/1.4 var(--font-mono); letter-spacing: .04em; color: var(--p-faint); text-align: end }
+
+  /* Countdown: 9 days of stock against a 14-day delivery; the last five days are the gap. */
+  .campus-ready ~ .campus-story .sig-duel { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px }
+  .campus-ready ~ .campus-story .sig-duel > .duel-a, .campus-ready ~ .campus-story .sig-duel > .duel-b { display: grid; gap: 8px; align-content: start }
+  .campus-ready ~ .campus-story .duel-a .fig { color: var(--accent) }
+  .campus-ready ~ .campus-story .duel-b { padding-left: 18px; border-left: 1px solid var(--hair) }
+  .campus-ready ~ .campus-story .duel-days { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(14, 1fr); gap: 3px; height: 16px; margin-top: 4px }
+  .campus-ready ~ .campus-story .duel-days i { border-radius: 1px; background: var(--accent); opacity: .85; transform-origin: 50% 100%; animation: day-in .45s var(--ease-settle) both; animation-delay: calc(320ms + var(--k) * 38ms) }
+  .campus-ready ~ .campus-story .duel-days i[data-gap=true] { opacity: 1; background: repeating-linear-gradient(135deg, #ff4d2e 0 3px, #4a160d 3px 6px) }
+  .campus-ready ~ .campus-story .sig-duel .duel-axis { display: flex; grid-column: 1 / -1; justify-content: space-between; margin-top: -8px; font: 500 9px/1.3 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--p-faint) }
+  .campus-ready ~ .campus-story .duel-axis span:last-child { color: #a8e6ce }
+  .campus-ready ~ .campus-story .sig-duel .duel-gap { grid-column: 1 / -1; font-size: 13px; font-weight: 560; color: #ff9a74 }
+  .campus-ready ~ .campus-story .duel-gap .num { color: #ffb69b }
+
+  /* Stockout: a zero and a live status. */
+  .campus-ready ~ .campus-story .sig-out { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--hair) }
+  .campus-ready ~ .campus-story .sig-out > p:first-child { display: grid; gap: 8px }
+  .campus-ready ~ .campus-story .sig-out .fig { font-size: clamp(72px, 6.6vw, 104px); color: #ff6b4a; text-shadow: 0 0 40px #ff4d2e40 }
+  .campus-ready ~ .campus-story .sig-out .sig-status { display: inline-flex; align-self: center; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid #ff5a3a80; border-radius: 999px; background: #2a0f0acc; font: 600 10px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: #ff8a6e; white-space: nowrap; animation: part-in .6s var(--ease-settle) .45s both }
+  .campus-ready ~ .campus-story .sig-status i { width: 7px; height: 7px; border-radius: 50%; background: #ff5a3a; animation: status-ping 1.6s ease-out infinite }
+
+  /* Surplus: the empty rack against the full one. */
+  .campus-ready ~ .campus-story .sig-versus { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--hair) }
+  .campus-ready ~ .campus-story .vs-col { display: grid; gap: 10px; align-content: start; padding: 14px 18px 0 0 }
+  .campus-ready ~ .campus-story .vs-col + .vs-col { padding: 14px 0 0 18px; border-left: 1px solid var(--hair) }
+  .campus-ready ~ .campus-story .sig-versus .vs-head { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; color: var(--p-soft); white-space: nowrap }
+  .campus-ready ~ .campus-story .sig-versus .vs-figure { display: grid; gap: 6px }
+  .campus-ready ~ .campus-story .vs-col .fig { color: var(--code) }
+  .campus-ready ~ .campus-story .vs-gauge { display: block; height: 5px; border-radius: 1px; background: #ffffff12; overflow: hidden }
+  .campus-ready ~ .campus-story .vs-gauge i { display: block; width: 100%; height: 100%; background: var(--code); transform-origin: 0 50%; animation: gauge-in 1.1s var(--ease-settle) .35s both }
+  .campus-ready ~ .campus-story .vs-col[data-code="1"] .vs-gauge i { width: 3% }
+
+  /* Connect: three sources converge on one hub. */
+  .campus-ready ~ .campus-story .sig-signal { display: grid; grid-template-columns: auto minmax(30px, 1fr) auto; align-items: stretch }
+  .campus-ready ~ .campus-story .sig-signal ul { display: grid; gap: 7px }
+  .campus-ready ~ .campus-story .sig-signal li { display: flex; align-items: center; gap: 8px; padding: 7px 11px; border: 1px solid #a8e6ce3d; border-radius: 999px; background: #0a1411; font-size: 12px; color: var(--p-text); white-space: nowrap; animation: part-in .6s var(--ease-settle) both; animation-delay: calc(180ms + var(--k) * 90ms) }
+  .campus-ready ~ .campus-story .sig-signal li::before { content: ''; flex: none; width: 6px; height: 6px; border-radius: 50%; background: #a8e6ce; box-shadow: 0 0 8px #a8e6ce }
+  .campus-ready ~ .campus-story .signal-lines { display: block; width: 100%; height: 100%; overflow: visible }
+  .campus-ready ~ .campus-story .signal-lines path { fill: none; stroke: #a8e6ce8c; stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-dasharray: 3 5; animation: dash-flow 1s linear infinite }
+  .campus-ready ~ .campus-story .sig-signal .signal-hub { display: grid; align-self: center; gap: 5px; padding: 12px 13px; border: 1px solid #a8e6ce; border-radius: 3px; background: #a8e6ce12; box-shadow: 0 0 30px -6px #a8e6ce66, inset 0 0 18px #a8e6ce14 }
+  .campus-ready ~ .campus-story .signal-hub b { font: 700 12px/1 var(--font-display); letter-spacing: .16em; color: #d9f7ea }
+  .campus-ready ~ .campus-story .signal-hub small { max-width: 12ch; font: 500 9px/1.35 var(--font-mono); letter-spacing: .05em; color: var(--p-faint) }
+
+  /* Plan readout: SANKET's figure, on its blueprint. */
+  .campus-ready ~ .campus-story .sig-readout { position: relative; padding: 15px 16px 14px; border: 1px solid #a8e6ce26; border-radius: 3px; background: linear-gradient(#a8e6ce0b 1px, transparent 1px) 0 0 / 14px 14px, linear-gradient(90deg, #a8e6ce0b 1px, transparent 1px) 0 0 / 14px 14px, #08110e }
+  .campus-ready ~ .campus-story .sig-readout .ro-label { margin-bottom: 12px; font: 500 10px/1.4 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: #9fc9b8 }
+  .campus-ready ~ .campus-story .sig-readout .ro-figure { display: flex; align-items: baseline; gap: 10px }
+  .campus-ready ~ .campus-story .ro-figure .fig { color: var(--tone-c); text-shadow: 0 0 28px color-mix(in srgb, var(--tone-c) 30%, transparent) }
+  .campus-ready ~ .campus-story .sig-readout .ro-note { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #a8e6ce30; font: 500 10.5px/1.55 var(--font-mono); letter-spacing: .02em; color: var(--p-soft) }
+
+  /* Process: where the stock goes in this step. */
+  .campus-ready ~ .campus-story .sig-route { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 10px/1.3 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--p-soft) }
+  .campus-ready ~ .campus-story .sig-route > span { padding: 7px 10px; border: 1px solid var(--hair); border-radius: 3px; background: #0b1013b3 }
+  .campus-ready ~ .campus-story .sig-route > span:last-child { border-color: color-mix(in srgb, var(--accent) 55%, transparent); color: var(--accent) }
+  .campus-ready ~ .campus-story .sig-route > i { width: 34px; height: 1px; background: repeating-linear-gradient(90deg, var(--accent) 0 4px, transparent 4px 7px) 0 0 / 7px 1px; animation: route-flow .7s linear infinite }
+
+  /* ---------- Legend entry: the glyph mirrors the marker drawn in the model ---------- */
+  .campus-ready ~ .campus-story .model-cue { display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: start; gap: 0 12px; margin: 20px 0 0; padding: 14px 0 0; border: 0; border-top: 1px solid var(--hair); background: none; font-size: 12.5px; line-height: 1.5; color: var(--p-soft) }
+  .campus-ready ~ .campus-story .model-cue > span:first-of-type { flex: none; min-width: 0 }
+  .campus-ready ~ .campus-story .model-cue b { display: block; margin: 0 0 3px; font: 500 9px/1.5 var(--font-mono); letter-spacing: .16em; color: var(--p-faint); white-space: nowrap }
+  .campus-ready ~ .campus-story .model-cue .card-fact { display: none }
+  .campus-ready ~ .campus-story .cue-glyph { width: 24px; height: 24px; fill: none; stroke: var(--tone-c); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; overflow: visible }
+  .campus-ready ~ .campus-story .cue-glyph .g-fill { fill: var(--tone-c); fill-opacity: .3 }
+  .campus-ready ~ .campus-story .cue-glyph .g-soft { opacity: .55 }
+  .campus-ready ~ .campus-story .cue-glyph .g-march { stroke-dasharray: 3 2.4; animation: march 1.4s linear infinite }
+  .campus-ready ~ .campus-story .cue-glyph .g-dot, .campus-ready ~ .campus-story .cue-glyph .g-blink, .campus-ready ~ .campus-story .cue-glyph .g-a2, .campus-ready ~ .campus-story .cue-glyph .g-a3, .campus-ready ~ .campus-story .cue-glyph .g-a4 { stroke: none; fill: var(--tone-c) }
+  .campus-ready ~ .campus-story .cue-glyph .g-blink { fill: #ff5a3a; animation: blink 1.2s steps(2) infinite }
+  .campus-ready ~ .campus-story .cue-glyph .g-a2 { fill: #ff7a3d }
+  .campus-ready ~ .campus-story .cue-glyph .g-a3 { fill: #a8e6ce }
+  .campus-ready ~ .campus-story .cue-glyph .g-a4 { fill: #f3bd73 }
+
+  /* ---------- Controls ---------- */
+  .campus-ready ~ .campus-story .card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 20px 0 0 }
+  .campus-ready ~ .campus-story .card-actions button { min-height: 44px; border: 0; font-size: 13px }
+  .campus-ready ~ .campus-story .card-actions button[data-scene-focus=next] { gap: 10px; padding: 0 18px 0 20px; border-radius: 999px; background: var(--accent); color: #0c1113; font-weight: 620; box-shadow: 0 10px 26px -12px var(--accent); transition: background .25s, transform .3s var(--ease-settle) }
+  .campus-ready ~ .campus-story .card-actions button[data-scene-focus=next]:hover { background: #f4f6f3; transform: translateY(-1px) }
+  .campus-ready ~ .campus-story .card-actions button[data-scene-focus=previous] { width: 44px; min-width: 44px; padding: 0; justify-content: center; border: 1px solid #ffffff2e; border-radius: 50%; background: #0b1013a6; color: var(--p-text) }
+  .campus-ready ~ .campus-story .card-actions button[data-scene-focus=previous]:hover:not(:disabled) { border-color: var(--accent); color: var(--accent) }
+  .campus-ready ~ .campus-story .card-actions > button:not([data-scene-focus]) { gap: 6px; margin: 0; padding: 0; color: var(--p-text); text-decoration: underline 1px #ffffff4d; text-underline-offset: 6px; transition: color .2s, text-decoration-color .2s }
+  .campus-ready ~ .campus-story .card-actions > button:not([data-scene-focus]):hover { color: var(--accent); text-decoration-color: var(--accent) }
+  .campus-ready ~ .campus-story .card-actions > button:not([data-scene-focus]) svg { transition: transform .3s var(--ease-settle) }
+  .campus-ready ~ .campus-story .card-actions > button:not([data-scene-focus]):hover svg { transform: translate(2px, -2px) }
+
+  /* Step rail: one segment per scene; the current one fills as it is read. */
+  .campus-ready ~ .campus-story .story-detail-card .card-progress { display: flex; gap: 6px; width: 100%; max-width: none; margin: 22px 0 0; padding: 0; border: 0; border-radius: 0; background: none }
+  .campus-ready ~ .campus-story .story-detail-card .card-progress button { position: relative; flex: 1 1 0; min-width: 0; min-height: 44px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; justify-items: start; gap: 0 6px; padding: 11px 0 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-align: start }
+  .campus-ready ~ .campus-story .card-progress .tick { display: block; position: absolute; top: 0; left: 0; right: 0; height: 2px; border-radius: 1px; background: #ffffff1f; overflow: hidden; transition: background .2s }
+  .campus-ready ~ .campus-story .card-progress .tick::after { content: ''; position: absolute; inset: 0; background: var(--accent); transform-origin: 0 50%; scale: 0 1 }
+  .campus-ready ~ .campus-story .card-progress button[data-complete=true] .tick::after { scale: 1 1; opacity: .5 }
+  .campus-ready ~ .campus-story .card-progress button[aria-current=step] .tick::after { scale: max(.06, var(--local)) 1 }
+  .campus-ready ~ .campus-story .story-detail-card .card-progress button > span { font: 500 9px/1.5 var(--font-mono); letter-spacing: .06em; color: var(--p-faint) }
+  .campus-ready ~ .campus-story .story-detail-card .card-progress button small { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 11px/1.5 var(--font-display); color: var(--p-faint) }
+  .campus-ready ~ .campus-story .story-detail-card .card-progress button[aria-current=step] span, .campus-ready ~ .campus-story .story-detail-card .card-progress button[aria-current=step] small { color: var(--p-text) }
+  .campus-ready ~ .campus-story .story-detail-card .card-progress button:hover .tick { background: #ffffff45 }
+  .campus-ready ~ .campus-story .story-detail-card .card-progress button:hover span, .campus-ready ~ .campus-story .story-detail-card .card-progress button:hover small { color: var(--p-soft) }
+
+  /* ---------- Motion: the plate stays put; its parts arrive in reading order ---------- */
+  .campus-ready ~ .campus-story .story-card-deck[data-dir] .story-detail-card:not([hidden]),
+  .campus-ready ~ .campus-story .story-card-deck[data-dir] .story-detail-card:not([hidden]) > .card-heading,
+  .campus-ready ~ .campus-story .story-card-deck[data-dir] .story-detail-card:not([hidden]) > .card-explanation,
+  .campus-ready ~ .campus-story .story-card-deck[data-dir] .story-detail-card:not([hidden]) > .card-progress { animation: none }
+  .campus-ready ~ .campus-story .story-detail-card:not([hidden]) .card-kicker,
+  .campus-ready ~ .campus-story .story-detail-card:not([hidden]) .plate-sig,
+  .campus-ready ~ .campus-story .story-detail-card:not([hidden]) .card-explanation > p,
+  .campus-ready ~ .campus-story .story-detail-card:not([hidden]) .model-cue,
+  .campus-ready ~ .campus-story .story-detail-card:not([hidden]) .card-actions { animation: part-in .75s var(--ease-settle) both }
+  .campus-ready ~ .campus-story .story-detail-card:not([hidden]) .card-heading h3 > span { display: block; animation: title-in .85s var(--ease-settle) 60ms both }
+  .campus-ready ~ .campus-story .story-detail-card:not([hidden]) .plate-sig { animation-delay: 140ms }
+  .campus-ready ~ .campus-story .story-detail-card:not([hidden]) .card-explanation > p { animation-delay: 200ms }
+  .campus-ready ~ .campus-story .story-detail-card:not([hidden]) .model-cue { animation-delay: 260ms }
+  .campus-ready ~ .campus-story .story-detail-card:not([hidden]) .card-actions { animation-delay: 300ms }
+  .campus-ready ~ .campus-story :is(.warehouse-section, .problem-section) { --in-x: -14px; --in-y: 0px }
+  .campus-ready ~ .campus-story .solution-section { --in-x: 14px; --in-y: 0px }
+  .campus-ready ~ .campus-story .decision-section .story-card-deck[data-dir=back] { --in-y: -12px }
+
+  /* The scene's own panels share the plates' surface. */
+  .campus-ready .scene-panel { border-radius: 4px; border-color: color-mix(in srgb, var(--tone) 30%, #2a3438); border-top: 1px solid color-mix(in srgb, var(--tone) 70%, transparent); background: linear-gradient(160deg, #141c20f7, #0b1013f7); box-shadow: 0 24px 60px -24px #000, inset 0 1px 0 #ffffff0a; color: #eef2f0 }
+  .campus-ready .campus-label { border-color: #3a474e; border-radius: 4px; background: #111a1ef2; color: #eef2f0 }
+  .campus-ready .panel-note { color: #b9c5c4 }
+  .campus-ready .gap-empty { color: #ffd4ba }
+}
+
+/* ---------- Desktop: four compositions around the model ---------- */
+@media (min-width: 1050px) and (min-height: 601px) {
+  .campus-ready ~ .campus-story .story-section:is(.warehouse-section, .problem-section, .solution-section, .decision-section):not(.opening) .story-sticky {
+    display: grid; align-items: start; justify-content: stretch; gap: 0 clamp(28px, 4vw, 72px);
+    padding: calc(var(--header-clear) + 18px) var(--gutter) clamp(40px, 6svh, 56px);
+  }
+  /* Pools of shade on the plate's side and under the heading, drawn in the stage beneath the scene's
+     own panels and faded with each chapter's copy (CampusStage.tsx writes --o-<chapter>). */
+  :root { --plate-w: clamp(330px, 27vw, 430px) }
+  .campus-ready .plate-shade { display: block; position: absolute; inset: 0; pointer-events: none }
+  .campus-ready .plate-shade > span { position: absolute; inset: 0 }
+  .campus-ready .ps-top { opacity: max(var(--o-warehouse, 0), var(--o-problems, 0), var(--o-forecast, 0), var(--o-decide, 0)); background: linear-gradient(180deg, #0b1013f2 0, #0b1013c4 calc(var(--header-clear) + 120px), #0b101300 calc(var(--header-clear) + 250px)) }
+  .campus-ready .ps-left { opacity: max(var(--o-warehouse, 0), var(--o-problems, 0)); background: linear-gradient(90deg, #0b1013f2 0, #0b1013e0 calc(var(--gutter) + var(--plate-w) - 40px), #0b101300 calc(var(--gutter) + var(--plate-w) + 24vw)) }
+  .campus-ready .ps-right { opacity: var(--o-forecast, 0); background: linear-gradient(270deg, #0b1013e6 0, #0b1013b0 calc(var(--gutter) + var(--plate-w) - 60px), #0b101300 calc(var(--gutter) + var(--plate-w) + 16vw)) }
+  .campus-ready .ps-bottom { opacity: var(--o-decide, 0); background: linear-gradient(0deg, #0b1013f5 0, #0b1013dc clamp(170px, 22svh, 230px), #0b101300 clamp(300px, 40svh, 420px)) }
+  .campus-ready ~ .campus-story .story-section:is(.warehouse-section, .problem-section, .solution-section, .decision-section):not(.opening) .story-copy { grid-area: head; width: auto; max-width: min(780px, 100%); margin: 0; text-align: start }
+  .campus-ready ~ .campus-story .story-section:is(.warehouse-section, .problem-section, .solution-section, .decision-section):not(.opening) .story-copy h2 { font-size: clamp(34px, 3.4vw, 54px); line-height: 1.04 }
+  .campus-ready ~ .campus-story:is(.lang-hi, .lang-te) .story-section:is(.warehouse-section, .problem-section, .solution-section, .decision-section):not(.opening) .story-copy h2 { font-size: clamp(28px, 2.8vw, 44px); line-height: 1.36; letter-spacing: 0 }
+  .campus-ready ~ .campus-story .story-section:is(.warehouse-section, .problem-section, .solution-section, .decision-section):not(.opening) .story-eyebrow { justify-content: flex-start; margin-bottom: 10px }
+  .campus-ready ~ .campus-story .story-section:is(.warehouse-section, .problem-section, .solution-section, .decision-section):not(.opening) .story-lead { max-width: 560px; margin: 12px 0 0 }
+  .campus-ready ~ .campus-story :is(.warehouse-section, .problem-section, .solution-section) .story-card-deck {
+    grid-area: plate; position: relative; inset: auto; transform: none; width: auto; min-height: 0; margin: 0; padding: 0; overflow: visible;
+  }
+
+  /* 02 and 03: the plate on the left, the warehouse framed to its right. */
+  .campus-ready ~ .campus-story .story-section:is(.warehouse-section, .problem-section):not(.opening) .story-sticky { grid-template-columns: var(--plate-w) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "head head" "plate ." }
+  .campus-ready ~ .campus-story .warehouse-section .story-card-deck { align-self: end }
+  .campus-ready ~ .campus-story .problem-section .story-card-deck { align-self: start; margin-top: clamp(10px, 3svh, 36px) }
+  /* Open plates: no box, a spine that fills as the scene is read. */
+  .campus-ready ~ .campus-story :is(.warehouse-section, .problem-section) .story-detail-card { padding: 2px 0 2px 24px; border-left: 1px solid var(--hair) }
+  .campus-ready ~ .campus-story :is(.warehouse-section, .problem-section) .story-detail-card::before { content: ''; position: absolute; top: 0; left: -1px; width: 2px; height: 100%; background: var(--accent); box-shadow: 0 0 12px var(--accent); transform: none; transform-origin: 50% 0; scale: 1 max(.04, var(--local)) }
+  .campus-ready ~ .campus-story :is(.warehouse-section, .problem-section, .decision-section) .story-detail-card::after { display: none }
+  /* The problem file: a strip of hazard tape before its index. */
+  .campus-ready ~ .campus-story .problem-section .plate-no::before { content: ''; width: 20px; height: 6px; margin-right: 9px; background: repeating-linear-gradient(135deg, var(--accent) 0 3px, transparent 3px 6px) }
+
+  /* 04: SANKET's instrument, mirrored to the right. */
+  .campus-ready ~ .campus-story .story-section.solution-section:not(.opening) .story-sticky { grid-template-columns: minmax(0, 1fr) var(--plate-w); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "head plate" ". plate" }
+  .campus-ready ~ .campus-story .story-section.solution-section:not(.opening) .story-copy { max-width: 620px }
+  /* Beside the instrument the headline stacks: the gap, then the plan. */
+  .campus-ready ~ .campus-story .story-section.solution-section:not(.opening) .story-copy h2 > span { display: block; margin: 4px 0 0 }
+  .campus-ready ~ .campus-story .solution-section .story-card-deck { align-self: center }
+  .campus-ready ~ .campus-story .solution-section .story-detail-card { padding: 20px 22px 18px; border: 1px solid #a8e6ce24; border-radius: 4px; background: linear-gradient(165deg, #13211cf2, #0b1311f7 60%); box-shadow: 0 40px 90px -40px #000, inset 0 1px 0 #ffffff0d; backdrop-filter: blur(12px) }
+  .campus-ready ~ .campus-story .solution-section .story-detail-card::before {
+    --c: var(--accent);
+    content: ''; position: absolute; inset: -1px; width: auto; height: auto; transform: none; pointer-events: none; border-radius: 4px;
+    background: linear-gradient(var(--c), var(--c)) 0 0 / 16px 1px, linear-gradient(var(--c), var(--c)) 0 0 / 1px 16px,
+      linear-gradient(var(--c), var(--c)) 100% 0 / 16px 1px, linear-gradient(var(--c), var(--c)) 100% 0 / 1px 16px,
+      linear-gradient(var(--c), var(--c)) 0 100% / 16px 1px, linear-gradient(var(--c), var(--c)) 0 100% / 1px 16px,
+      linear-gradient(var(--c), var(--c)) 100% 100% / 16px 1px, linear-gradient(var(--c), var(--c)) 100% 100% / 1px 16px;
+    background-repeat: no-repeat;
+  }
+  .campus-ready ~ .campus-story .solution-section .plate-badge { display: inline-block; flex: none; padding: 4px 7px; border: 1px solid #a8e6ce40; border-radius: 2px; color: #a8e6ce; font-size: 9px; letter-spacing: .12em }
+  .campus-ready ~ .campus-story .solution-section .card-scene-count { display: none }
+
+  /* 05: the process rail along the bottom; the scene plays above it. */
+  .campus-ready ~ .campus-story .story-section.decision-section:not(.opening) .story-sticky { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "head" "." "plate" }
+  .campus-ready ~ .campus-story .decision-section .story-card-deck { grid-area: plate; position: relative; inset: auto; transform: none; width: 100%; max-width: 1200px; margin: 0; padding: 0; overflow: visible }
+  .campus-ready ~ .campus-story .decision-section .story-detail-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr) auto; column-gap: clamp(28px, 3.6vw, 64px); grid-template-areas: "rail rail rail" "head body act" "sig cue act" }
+  .campus-ready ~ .campus-story .decision-section .card-heading h3 { font-size: clamp(24px, 2vw, 32px) }
+  .campus-ready ~ .campus-story .decision-section .card-explanation > p { margin: 0; align-self: end; font-size: 14px; line-height: 1.55 }
+  .campus-ready ~ .campus-story .decision-section .model-cue { align-self: start; margin-top: 12px; padding-top: 10px }
+  .campus-ready ~ .campus-story .decision-section .plate-sig { margin-top: 14px }
+  .campus-ready ~ .campus-story .decision-section .card-actions { flex-wrap: nowrap; align-self: center; margin: 0 }
+  .campus-ready ~ .campus-story .decision-section .story-detail-card .card-progress { position: relative; gap: 0; margin: 0 0 22px }
+  .campus-ready ~ .campus-story .decision-section .card-progress::before,
+  .campus-ready ~ .campus-story .decision-section .card-progress::after { content: ''; position: absolute; top: 6px; left: 6px; height: 1px }
+  .campus-ready ~ .campus-story .decision-section .card-progress::before { right: 0; background: #ffffff26 }
+  .campus-ready ~ .campus-story .decision-section .card-progress::after { width: calc((var(--i) + var(--local)) * (100% - 6px) / var(--n)); background: var(--accent); box-shadow: 0 0 10px var(--accent) }
+  .campus-ready ~ .campus-story .decision-section .story-detail-card .card-progress button { padding-top: 24px }
+  .campus-ready ~ .campus-story .decision-section .card-progress .tick { z-index: 1; right: auto; width: 13px; height: 13px; border: 1px solid #ffffff45; border-radius: 50%; background: var(--ink); overflow: visible; transition: background .3s, border-color .3s, box-shadow .3s }
+  .campus-ready ~ .campus-story .decision-section .card-progress .tick::after { content: none }
+  .campus-ready ~ .campus-story .decision-section .card-progress button[data-complete=true] .tick { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 45%, var(--ink)) }
+  .campus-ready ~ .campus-story .decision-section .card-progress button[aria-current=step] .tick { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent), 0 0 16px var(--accent) }
+  .campus-ready ~ .campus-story .decision-section .story-detail-card .card-progress button small { font-size: 12px }
+}
+
+/* Shorter laptop screens: the chapter lead steps aside, the plate tightens. */
+@media (min-width: 1050px) and (min-height: 601px) and (max-height: 830px) {
+  .campus-ready ~ .campus-story .story-section:is(.warehouse-section, .problem-section, .solution-section, .decision-section):not(.opening) .story-lead { display: none }
+  .campus-ready ~ .campus-story .card-heading h3 { font-size: clamp(24px, 2vw, 32px) }
+  .campus-ready ~ .campus-story .card-kicker { margin-bottom: 12px }
+  .campus-ready ~ .campus-story .plate-sig { margin-top: 16px }
+  .campus-ready ~ .campus-story .plate-sig .fig { font-size: clamp(40px, 3.4vw, 54px) }
+  .campus-ready ~ .campus-story .sig-out .fig { font-size: clamp(56px, 5vw, 76px) }
+  .campus-ready ~ .campus-story .sig-legend li { padding-block: 8px }
+  .campus-ready ~ .campus-story .card-explanation > p { margin-top: 14px; font-size: 14px; line-height: 1.55 }
+  .campus-ready ~ .campus-story .model-cue { margin-top: 14px; padding-top: 11px }
+  .campus-ready ~ .campus-story .card-actions { margin-top: 14px }
+  .campus-ready ~ .campus-story .story-detail-card .card-progress { margin-top: 14px }
+  .campus-ready ~ .campus-story .decision-section .story-detail-card .card-progress { margin: 0 0 16px }
+}
+/* 768-pixel laptops: every part a step tighter, so the longest plates still fit beside the heading. */
+@media (min-width: 1050px) and (min-height: 601px) and (max-height: 780px) {
+  .campus-ready ~ .campus-story .problem-section .story-card-deck { margin-top: 6px }
+  .campus-ready ~ .campus-story .card-kicker { margin-bottom: 10px }
+  .campus-ready ~ .campus-story .card-heading h3 { font-size: clamp(21px, 1.8vw, 27px) }
+  .campus-ready ~ .campus-story .plate-sig { margin-top: 12px }
+  .campus-ready ~ .campus-story .plate-sig .fig { font-size: clamp(34px, 2.9vw, 44px) }
+  .campus-ready ~ .campus-story .sig-out .fig { font-size: clamp(48px, 4.2vw, 62px) }
+  .campus-ready ~ .campus-story .sig-duel { gap: 10px 16px }
+  .campus-ready ~ .campus-story .duel-days { height: 12px }
+  .campus-ready ~ .campus-story .vs-col, .campus-ready ~ .campus-story .vs-col + .vs-col { padding-top: 10px; gap: 7px }
+  .campus-ready ~ .campus-story .sig-legend li { padding-block: 6px }
+  .campus-ready ~ .campus-story .sig-signal li { padding-block: 5px }
+  .campus-ready ~ .campus-story .sig-readout { padding: 12px 14px 11px }
+  .campus-ready ~ .campus-story .sig-readout .ro-label { margin-bottom: 8px }
+  .campus-ready ~ .campus-story .sig-readout .ro-note { margin-top: 8px; padding-top: 8px }
+  .campus-ready ~ .campus-story .card-explanation > p { margin-top: 10px; font-size: 13.5px; line-height: 1.5 }
+  .campus-ready ~ .campus-story .model-cue { margin-top: 10px; padding-top: 9px; font-size: 12px }
+  .campus-ready ~ .campus-story .model-cue b { display: none }
+  .campus-ready ~ .campus-story .card-actions { gap: 8px 12px; margin-top: 12px }
+  .campus-ready ~ .campus-story .card-actions > button:not([data-scene-focus]) { font-size: 12px }
+  .campus-ready ~ .campus-story .story-detail-card .card-progress { margin-top: 10px }
+  .campus-ready ~ .campus-story .story-detail-card .card-progress button { min-height: 34px; padding-top: 8px }
+  .campus-ready ~ .campus-story .solution-section .story-detail-card { padding: 16px 18px 12px }
+}
+
+/* ---------- Tablets and short screens: one plate under the scene ---------- */
+@media (min-width: 760px) and (max-width: 1049px) and (min-height: 521px), (min-width: 760px) and (min-height: 521px) and (max-height: 600px) {
+  .campus-ready ~ .campus-story .story-card-deck { bottom: 20px; width: min(980px, calc(100% - 2 * var(--gutter))) }
+  .campus-ready ~ .campus-story .story-detail-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 28px; grid-template-areas: "rail rail" "head body" "sig cue" "sig act"; padding: 14px 22px 18px; border: 1px solid #ffffff17; border-top-color: color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 6px; background: linear-gradient(165deg, #141c20f7, #0b1013fa); box-shadow: 0 30px 70px -30px #000; backdrop-filter: blur(10px) }
+  .campus-ready ~ .campus-story .story-detail-card .card-progress { margin: 0 0 14px }
+  .campus-ready ~ .campus-story .story-detail-card .card-progress button { min-height: 40px; padding-top: 9px }
+  .campus-ready ~ .campus-story .card-heading h3 { font-size: 24px }
+  .campus-ready ~ .campus-story .card-explanation > p { margin: 0; font-size: 13.5px; line-height: 1.55 }
+  .campus-ready ~ .campus-story .plate-sig { margin-top: 14px }
+  .campus-ready ~ .campus-story .plate-sig .fig, .campus-ready ~ .campus-story .sig-out .fig { font-size: 42px }
+  .campus-ready ~ .campus-story .model-cue { margin-top: 12px; padding-top: 10px; font-size: 12px }
+  .campus-ready ~ .campus-story .card-actions { margin-top: 12px }
+}
+@media (min-width: 760px) and (min-height: 521px) and (max-height: 600px) {
+  .campus-ready ~ .campus-story .plate-sig { display: none }
+  .campus-ready ~ .campus-story .story-detail-card { grid-template-areas: "rail rail" "head body" "cue act" }
+}
+
+/* ---------- Phones: a sheet over the lower part of the scene ---------- */
+@media (max-width: 759px) and (min-height: 521px) {
+  .campus-ready ~ .campus-story .story-card-deck { left: 10px; right: 10px; width: auto; transform: none; bottom: calc(14px + env(safe-area-inset-bottom)); max-height: 56svh; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: 14px }
+  .campus-ready ~ .campus-story .story-detail-card { grid-template-areas: "head" "sig" "body" "cue" "act"; padding: 18px 16px 10px; border: 1px solid #ffffff17; border-radius: 14px; background: linear-gradient(170deg, #151d21f7, #0b1013fa); box-shadow: 0 -10px 50px -10px #000c }
+  /* The step rail becomes the sheet's top edge: a thin segmented progress bar. */
+  .campus-ready ~ .campus-story .story-detail-card .card-progress { display: flex; grid-area: auto; position: absolute; top: 0; left: 16px; right: 16px; gap: 4px; margin: 0 }
+  .campus-ready ~ .campus-story .story-detail-card .card-progress button { min-height: 24px; padding: 0 }
+  .campus-ready ~ .campus-story .story-detail-card .card-progress button > span, .campus-ready ~ .campus-story .story-detail-card .card-progress button > small { display: none }
+  .campus-ready ~ .campus-story .card-progress .tick { top: 7px; height: 3px }
+  .campus-ready ~ .campus-story .card-kicker { margin: 0 0 9px; font-size: 9px; gap: 8px }
+  .campus-ready ~ .campus-story .plate-no { font-size: 10px }
+  .campus-ready ~ .campus-story .card-heading h3 { font-size: 20px; line-height: 1.12 }
+  .campus-ready ~ .campus-story:is(.lang-hi, .lang-te) .card-heading h3 { font-size: 17px; line-height: 1.4 }
+  .campus-ready ~ .campus-story .card-explanation > p { margin-top: 8px; font-size: 13px; line-height: 1.5 }
+  .campus-ready ~ .campus-story .plate-sig { margin-top: 12px }
+  .campus-ready ~ .campus-story .plate-sig .fig { font-size: 40px }
+  .campus-ready ~ .campus-story .sig-out .fig { font-size: 56px }
+  .campus-ready ~ .campus-story .model-cue { margin-top: 12px; padding-top: 10px; font-size: 11.5px }
+  .campus-ready ~ .campus-story .card-actions { gap: 8px 12px; margin-top: 10px }
+  .campus-ready ~ .campus-story .card-actions button { font-size: 12px }
+  .campus-ready ~ .campus-story .card-actions button[data-scene-focus=next] { padding-inline: 14px 16px }
+  .campus-ready ~ .campus-story .card-actions > button.card-more { display: inline-flex; margin-left: auto; text-decoration: underline 1px #ffffff4d; text-underline-offset: 6px }
+}
+
+.plate-shade { display: none }
+
+@keyframes part-in { from { opacity: 0; translate: var(--in-x, 0px) var(--in-y, 12px) } }
+@keyframes title-in { from { opacity: 0; clip-path: inset(0 0 100% 0); translate: 0 .3em } to { opacity: 1; clip-path: inset(0 0 -10% 0); translate: 0 0 } }
+@keyframes fig-rise { from { opacity: 0; transform: translateY(.42em) } }
+@keyframes day-in { from { opacity: 0; scale: 1 0 } }
+@keyframes gauge-in { from { scale: 0 1 } }
+@keyframes carton-run { 0% { transform: translateX(0); opacity: 0 } 6% { opacity: 1 } 30%, 62% { transform: translateX(50%) } 94% { opacity: 1 } 100% { transform: translateX(100%); opacity: 0 } }
+@keyframes status-ping { 0% { box-shadow: 0 0 0 0 #ff5a3aaa } 80%, 100% { box-shadow: 0 0 0 8px #ff5a3a00 } }
+@keyframes dash-flow { to { stroke-dashoffset: -8 } }
+@keyframes route-flow { to { background-position: 7px 0 } }
+@keyframes march { to { stroke-dashoffset: -10.8 } }
+@keyframes blink { 50% { opacity: .25 } }
+
+@media (prefers-reduced-motion: reduce) {
+  .campus-ready ~ .campus-story .card-kicker,
+  .campus-ready ~ .campus-story .card-heading h3 > span,
+  .campus-ready ~ .campus-story .plate-sig,
+  .campus-ready ~ .campus-story .card-explanation > p,
+  .campus-ready ~ .campus-story .model-cue,
+  .campus-ready ~ .campus-story .card-actions,
+  .campus-ready ~ .campus-story .fig-chars > span,
+  .campus-ready ~ .campus-story .sig-legend li,
+  .campus-ready ~ .campus-story .duel-days i,
+  .campus-ready ~ .campus-story .sig-status,
+  .campus-ready ~ .campus-story .sig-status i,
+  .campus-ready ~ .campus-story .vs-gauge i,
+  .campus-ready ~ .campus-story .sig-signal li,
+  .campus-ready ~ .campus-story .signal-lines path,
+  .campus-ready ~ .campus-story .sig-route > i,
+  .campus-ready ~ .campus-story .flow-carton,
+  .campus-ready ~ .campus-story .cue-glyph *,
+  .campus-ready ~ .campus-story .card-actions button,
+  .campus-ready ~ .campus-story .card-actions svg,
+  .campus-ready ~ .campus-story .card-progress .tick { animation: none !important; transition: none !important }
+}
+.is-calm .campus-ready ~ .campus-story .card-kicker,
+.is-calm .campus-ready ~ .campus-story .card-heading h3 > span,
+.is-calm .campus-ready ~ .campus-story .plate-sig,
+.is-calm .campus-ready ~ .campus-story .card-explanation > p,
+.is-calm .campus-ready ~ .campus-story .model-cue,
+.is-calm .campus-ready ~ .campus-story .card-actions,
+.is-calm .campus-ready ~ .campus-story .fig-chars > span,
+.is-calm .campus-ready ~ .campus-story .sig-legend li,
+.is-calm .campus-ready ~ .campus-story .duel-days i,
+.is-calm .campus-ready ~ .campus-story .sig-status,
+.is-calm .campus-ready ~ .campus-story .sig-status i,
+.is-calm .campus-ready ~ .campus-story .vs-gauge i,
+.is-calm .campus-ready ~ .campus-story .sig-signal li,
+.is-calm .campus-ready ~ .campus-story .signal-lines path,
+.is-calm .campus-ready ~ .campus-story .sig-route > i,
+.is-calm .campus-ready ~ .campus-story .flow-carton,
+.is-calm .campus-ready ~ .campus-story .cue-glyph *,
+.is-calm .campus-ready ~ .campus-story .card-actions button,
+.is-calm .campus-ready ~ .campus-story .card-actions svg,
+.is-calm .campus-ready ~ .campus-story .card-progress .tick { animation: none !important }

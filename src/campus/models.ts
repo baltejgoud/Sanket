@@ -17,10 +17,10 @@ export async function buildCampus(pause: () => Promise<void> = async () => {}) {
     stone: new T.MeshStandardMaterial({ color: '#555650', roughness: .88 }),
     slab: new T.MeshStandardMaterial({ color: '#292b28', roughness: .92 }),
     road: new T.MeshStandardMaterial({ color: '#242725', roughness: .95 }),
-    wall: new T.MeshStandardMaterial({ color: '#434640', roughness: .64, metalness: .32 }),
-    roof: new T.MeshStandardMaterial({ color: '#62645f', roughness: .64, metalness: .3 }),
+    wall: new T.MeshStandardMaterial({ color: '#56636a', roughness: .72, metalness: .22 }),
+    roof: new T.MeshStandardMaterial({ color: '#77868b', roughness: .76, metalness: .24 }),
     frame: new T.MeshStandardMaterial({ color: '#252f2c', roughness: .5, metalness: .65 }),
-    silver: new T.MeshStandardMaterial({ color: '#b0ada1', roughness: .38, metalness: .58 }),
+    silver: new T.MeshStandardMaterial({ color: '#b4bdc0', roughness: .55, metalness: .58 }),
     dark: new T.MeshStandardMaterial({ color: '#101715', roughness: .72 }),
     orange: new T.MeshStandardMaterial({ color: '#e65717', roughness: .42, metalness: .18 }),
     carton: new T.MeshStandardMaterial({ color: '#c9b795', roughness: .92 }),
@@ -66,6 +66,7 @@ export async function buildCampus(pause: () => Promise<void> = async () => {}) {
     texture.anisotropy = 4; return texture;
   }
   materials.stone.map = grain('#e2e0d9', .08, 9);
+  materials.wall.map = grain('#e6ebeb', .045, 5);
   materials.road.map = grain('#c9cecc', .16, 12);
   materials.carton.map = grain('#f4ecdc', .07, 1);
   materials.cartonOld.map = grain('#eee5d2', .12, 1);
@@ -135,13 +136,18 @@ export async function buildCampus(pause: () => Promise<void> = async () => {}) {
     box(root, 'silver', x, 5.65, -6.76, .045, .65, .04);
   }
   for (const y of [1.3, 4.95]) box(root, 'silver', 5, y, -6.8, 17.7, .035, .06);
-  for (let z = -6.7; z < 6; z += .5) box(frontWall, 'silver', 14.13, 3.5, z, .025, 6, .025);
+  for (let z = -6.7; z < 6; z += .8) box(frontWall, 'wall', 14.14, 3.5, z, .08, 6, .07);
   for (let x = -4; x <= 14; x += 3.6) {
     box(frontWall, 'wall', x, 2.35, 6, .65, 4, .45, true);
     box(root, 'silver', x, 3.6, -6.8, .15, 6.4, .18);
     box(frontWall, 'silver', x, 3.6, 5.8, .15, 6.4, .18);
     box(roof, 'silver', x, 6.65, -.5, .16, .24, 13);
-    for (let z = -6; z < 6; z += 3) beam(roof, 'silver', new T.Vector3(x, 6.65, z), new T.Vector3(x, 6.1, z + 1.5), .07);
+    box(roof, 'frame', x, 6.1, -.5, .12, .1, 13);
+    for (let z = -6.8; z < 5; z += 2.5) {
+      const joint = new T.Vector3(x, 6.1, z + 1.25);
+      beam(roof, 'silver', new T.Vector3(x, 6.65, z), joint, .08);
+      beam(roof, 'silver', joint, new T.Vector3(x, 6.65, z + 2.5), .08);
+    }
   }
   for (let i = 0; i < 5; i++) {
     const x = -2.2 + i * 3.6;
@@ -158,12 +164,13 @@ export async function buildCampus(pause: () => Promise<void> = async () => {}) {
     for (const dx of [-1.5, 1.5]) box(root, 'white', x + dx, .262, 9.6, .035, .014, 5.8);
     if (i !== 1 && i !== 3) {
       box(frontWall, 'silver', x, 2.35, 6, 2.85, 3.5, .1);
-      for (let y = .7; y < 4; y += .19) box(frontWall, 'frame', x, y, 6.07, 2.8, .017, .012);
+      for (let y = .85; y < 4; y += .48) box(frontWall, 'wall', x, y, 6.075, 2.8, .045, .035);
+      for (const dx of [-.65, 0, .65]) box(frontWall, 'glass', x + dx, 2.98, 6.09, .46, .22, .05);
     }
   }
   // Roof assembly stays attached to the exact warehouse footprint.
   box(roof, 'roof', 5, 6.95, -.5, 18.7, .24, 13.7, true);
-  for (let x = -4; x <= 14; x += .52) box(roof, 'silver', x, 7.09, -.5, .035, .04, 13.5);
+  for (let x = -4; x <= 14; x += .78) box(roof, 'roof', x, 7.11, -.5, .075, .09, 13.5);
   for (const z of [-7.3, 6.3]) box(roof, 'cream', 5, 7.1, z, 18.7, .12, .08);
   for (const x of [-4.3, 14.3]) box(roof, 'cream', x, 7.1, -.5, .08, .12, 13.7);
   function hvac(g: T.Group, x: number, y: number, z: number) {

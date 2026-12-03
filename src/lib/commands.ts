@@ -5,6 +5,8 @@ import { prefs } from "./prefs";
 import { EMAIL } from "./contact";
 import { toast } from "../components/Toast";
 import { storyCopy } from "../campus/storyCopy";
+import { cardDetails } from "../campus/cardDetails";
+import type { StoryChapter } from "../campus/guideCopy";
 
 export type Group = "chapters" | "tools" | "actions";
 
@@ -55,7 +57,7 @@ export function goTo(id: string) {
 const openTool = (tool: number) => window.dispatchEvent(new CustomEvent("sanket:tool", { detail: tool }));
 
 /** The story's six chapters in page order, numbered as their eyebrows are. */
-const CHAPTERS: [id: string, keywords: string][] = [
+const CHAPTERS: [id: StoryChapter | "signal" | "contact", keywords: string][] = [
   ["signal", "start home hero top idea stock what sells"],
   ["warehouse", "warehouse shelves stock inventory racks"],
   ["problems", "problems cost guessing stockout overstock pain"],
@@ -74,7 +76,14 @@ export interface CommandContext {
 export function buildCommands({ copy, lang, setLang, links }: CommandContext): Command[] {
   const calm = prefs.get() === "calm";
   const story = storyCopy[lang];
-  const chapters: Command[] = CHAPTERS.map(([id, keywords], i) => ({ id: `chapter-${id}`, group: "chapters", label: story.chapters[i], hint: `0${i + 1}`, keywords, run: () => goTo(id) }));
+  const chapters: Command[] = CHAPTERS.map(([id, aliases], i) => {
+    const keywords = [aliases];
+    if (id !== "signal" && id !== "contact") {
+      keywords.push(...cardDetails.en.steps[id]);
+      if (lang !== "en") keywords.push(...cardDetails[lang].steps[id]);
+    }
+    return { id: `chapter-${id}`, group: "chapters", label: story.chapters[i], hint: `0${i + 1}`, keywords: keywords.join(" "), run: () => goTo(id) };
+  });
   const tools: Command[] = [
     { id: "tool-sandbox", group: "tools", label: story.tools[0], keywords: "sandbox forecast try demo scenario chart", run: () => openTool(0) },
     { id: "tool-roi", group: "tools", label: story.tools[1], keywords: "roi calculator savings money estimate return business case", run: () => openTool(1) },

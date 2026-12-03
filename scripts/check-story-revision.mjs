@@ -27,10 +27,10 @@ try {
         const section = document.getElementById(stage.dataset.storyChapter);
         const card = section.querySelector('.story-detail-card:not([hidden])');
         const rect = card.getBoundingClientRect();
-        return { overflow: document.documentElement.scrollWidth > innerWidth, top: rect.top, bottom: rect.bottom, headingBottom: section.querySelector('.story-copy').getBoundingClientRect().bottom, index: Number(card.dataset.cardIndex), calls: stage.dataset.drawCalls, triangles: stage.dataset.triangles, ready: stage.classList.contains('campus-ready') };
+        return { overflow: document.documentElement.scrollWidth > innerWidth, top: rect.top, bottom: rect.bottom, apart: (copy => rect.top >= copy.bottom - 1 || rect.left >= copy.right - 1 || rect.right <= copy.left + 1)(section.querySelector('.story-copy').getBoundingClientRect()), index: Number(card.dataset.cardIndex), calls: stage.dataset.drawCalls, triangles: stage.dataset.triangles, ready: stage.classList.contains('campus-ready') };
       });
       assert(!layout.overflow, `Horizontal overflow at ${width} ${lang}`);
-      assert(layout.top > layout.headingBottom, `Card overlaps heading at ${width} ${lang}`);
+      assert(layout.apart, `Card overlaps heading at ${width} ${lang}`);
       assert(layout.bottom <= height, `Card clipped at ${width} ${lang}`);
       if (chapter === 'forecast') assert.equal(layout.index, Math.min(4, Math.floor(fraction * 5)));
       await page.screenshot({ path: `qa/revision/${width}-${lang}-${chapter}-${fraction}.png` });

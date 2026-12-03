@@ -1,11 +1,13 @@
-import { ArrowDown, ArrowLeft, ArrowUpRight, ScanLine } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUpRight } from 'lucide-react';
 import type { Lang } from '../i18n';
-import { solutionCards, SolutionBrief } from './SolutionBrief';
+import { briefs, solutionCards } from './SolutionBrief';
 import { guideCopy, type StoryChapter } from './guideCopy';
 import { storyCopy } from './storyCopy';
 import { BEAT_COUNTS } from './timeline';
 import { track } from '../lib/analytics';
 import { cardDetails } from './cardDetails';
+import { beats, eyebrowLabel } from './plateCopy';
+import { emphasize, GlyphIcon, Signature, vars } from './PlateParts';
 import { useState, type PointerEvent } from 'react';
 
 /** A shareable scene address: #problems/2 is the second scene of “The problem”. */
@@ -93,7 +95,9 @@ export function StoryCards({ chapter, lang, openTool }: { chapter: Chapter; lang
     card.style.setProperty('--light-y', `${((e.clientY - rect.top) / rect.height * 100).toFixed(1)}%`);
   };
   // Scene steppers are groups, not landmarks; the chapter name tells the four apart.
-  const chapterName = storyCopy[lang].chapters[{ warehouse: 1, problems: 2, forecast: 3, decide: 4 }[chapter]];
+  const chapterIndex = { warehouse: 1, problems: 2, forecast: 3, decide: 4 }[chapter];
+  const chapterName = storyCopy[lang].chapters[chapterIndex];
+  const pad = (n: number) => String(n).padStart(2, '0');
   const next = lang === 'hi' ? 'अगला दृश्य' : lang === 'te' ? 'తదుపరి దృశ్యం' : 'Next scene';
   // Phones show a short card over the scene; “More” opens the full explanation (and keeps it open for later scenes).
   const [expanded, setExpanded] = useState(false);
@@ -109,11 +113,16 @@ export function StoryCards({ chapter, lang, openTool }: { chapter: Chapter; lang
     const calm = document.documentElement.classList.contains('is-calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: target, behavior: calm ? 'instant' : 'smooth' });
   };
+  // Each scene is a plate: an index, the headline, one signature element, the explanation, a legend
+  // entry matching the marker in the model, the controls and the chapter's step rail (plates.css).
   return <div className="story-card-deck" data-card-deck={chapter} data-expanded={expanded}>
-    {items.map(([eyebrow, title, body], i) => <article key={i} className={`story-detail-card${chapter === 'forecast' ? ' with-brief' : ''}`} data-card-index={i} hidden={i !== 0} onPointerMove={light}>
-      <div className="model-cue"><ScanLine size={16} aria-hidden="true" /><span><b>{guide.model}</b>{guide.cues[chapter][i]}</span><span className="card-fact">{detail.facts[chapter][i]}</span></div>
-      <div className="card-heading"><p className="card-kicker">{eyebrow}<span className="card-scene-count" aria-hidden="true">{String(i + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}</span></p><h3>{title}</h3><div role="group" className="card-progress" aria-label={`${chapterName} · ${guide.scene} ${i + 1} / ${items.length}`}>{items.map((item, j) => <button key={j} data-scene-focus={`step-${j}`} onClick={() => goToScene(j)} aria-label={`${guide.scene} ${j + 1}: ${item[1]}`} aria-current={j === i ? 'step' : undefined} data-complete={j < i}><span>{String(j + 1).padStart(2, '0')}</span><small aria-hidden="true">{detail.steps[chapter][j]}</small></button>)}</div></div>
-      <div className="card-explanation"><p>{body}</p><div className="card-actions">
+    {items.map(([eyebrow, title, body], i) => <article key={i} className="story-detail-card" data-card-index={i} data-kind={beats[chapter][i][0]} data-tone={beats[chapter][i][2]} hidden={i !== 0} onPointerMove={light} style={vars({ '--i': i, '--n': items.length })}>
+      <div className="card-heading">
+        <p className="card-kicker"><span className="plate-no" aria-hidden="true">{pad(chapterIndex + 1)}.{i + 1}</span><span className="plate-label">{eyebrowLabel(eyebrow)}</span><span className="plate-rule" aria-hidden="true"><i /></span>{chapter === 'forecast' && <span className="plate-badge">{briefs[lang].label}</span>}<span className="card-scene-count" aria-hidden="true">{pad(i + 1)} / {pad(items.length)}</span></p>
+        <h3><span>{title}</span></h3>
+      </div>
+      <Signature chapter={chapter} index={i} lang={lang} />
+      <div className="card-explanation"><p>{emphasize(body)}</p><div className="card-actions">
         <button data-scene-focus="previous" onClick={() => goToScene(i - 1)} disabled={i === 0} aria-label={guide.previous}><ArrowLeft size={17} aria-hidden="true" /></button>
         <button data-scene-focus="next" onClick={() => goToScene(i + 1)}>{i === items.length - 1 ? guide.nextChapter : next}<ArrowDown size={17} aria-hidden="true" /></button>
         <button className="card-more" aria-expanded={expanded} onClick={() => setExpanded(e => !e)}>{more}</button>
@@ -121,7 +130,8 @@ export function StoryCards({ chapter, lang, openTool }: { chapter: Chapter; lang
         {openTool && chapter === 'problems' && i === 2 && <button onClick={() => openTool(1)}>{lang === 'hi' ? 'संभावित लाभ देखें' : lang === 'te' ? 'ప్రయోజనం అంచనా వేయండి' : 'Estimate the impact'}<ArrowUpRight size={17} aria-hidden="true" /></button>}
         {openTool && chapter === 'forecast' && (i === 1 || i === items.length - 1) && <button onClick={() => openTool(0)}>{lang === 'hi' ? 'पूर्वानुमान आज़माएँ' : lang === 'te' ? 'ఫోర్‌కాస్ట్ చూడండి' : 'Try a forecast'}<ArrowUpRight size={17} aria-hidden="true" /></button>}
       </div></div>
-      {chapter === 'forecast' && <SolutionBrief step={i} lang={lang} />}
+      <div className="model-cue"><GlyphIcon name={beats[chapter][i][1]} /><span><b>{guide.model}</b>{guide.cues[chapter][i]}</span><span className="card-fact">{detail.facts[chapter][i]}</span></div>
+      <div role="group" className="card-progress" aria-label={`${chapterName} · ${guide.scene} ${i + 1} / ${items.length}`}>{items.map((item, j) => <button key={j} data-scene-focus={`step-${j}`} onClick={() => goToScene(j)} aria-label={`${guide.scene} ${j + 1}: ${item[1]}`} aria-current={j === i ? 'step' : undefined} data-complete={j < i}><i className="tick" aria-hidden="true" /><span>{pad(j + 1)}</span><small aria-hidden="true">{detail.steps[chapter][j]}</small></button>)}</div>
     </article>)}
   </div>;
 }

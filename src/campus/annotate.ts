@@ -89,16 +89,17 @@ export function createAnnotations(host: HTMLElement) {
       });
     },
     /** One panel at a time, beside its rack, kept between the chapter heading and the reading card. */
-    panel(camera: T.Camera, id: string | null, anchor: Vec, t: number, safeTop: number, safeBottom: number) {
+    panel(camera: T.Camera, id: string | null, anchor: Vec, t: number, safeTop: number, safeBottom: number, dock: 'left' | 'right' | null, inset = 28) {
       panels.forEach(el => {
         if (el.dataset.panel !== id) { show(el, false); return; }
         const [ax, ay, z] = project(camera, anchor);
         const [w, h] = size(el), gap = width < 760 ? 26 : 46;
         // A panel that cannot fit between the heading and the card would cover reading text: skip it.
         if (!show(el, z < 1 && ax > 0 && ax < width && safeBottom - safeTop >= h * .92)) return;
-        const right = ax + gap + w < width - 14 || ax - gap - w < 14;
-        const left = clamp(right ? ax + gap : ax - gap - w, 10, width - w - 10);
-        const top = clamp(ay - h * .55, safeTop, Math.max(safeTop, safeBottom - h));
+        // Docked opposite a side plate, at the page's margin; otherwise beside its rack.
+        const right = dock ? dock === 'right' : ax + gap + w < width - 14 || ax - gap - w < 14;
+        const left = dock === 'right' ? width - w - inset : dock === 'left' ? inset : clamp(right ? ax + gap : ax - gap - w, 10, width - w - 10);
+        const top = dock ? safeTop : clamp(ay - h * .55, safeTop, Math.max(safeTop, safeBottom - h));
         place(el, left, top);
         el.dataset.side = right ? 'right' : 'left';
         // The leader runs from the rack to the panel's near edge.

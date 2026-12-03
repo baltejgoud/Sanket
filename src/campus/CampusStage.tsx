@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CHAPTER_IDS, BEAT_COUNTS, storyBeat, documentProgress, sampleTimeline, heroFrame, type Facility } from './timeline';
 import posterMeta from './poster/poster.json';
 import posterDesktop from './poster/hero-desktop.webp';
@@ -59,7 +59,7 @@ export function CampusStage({ lang, selected, onChapter }: { lang: Lang; selecte
   const reduced = useReducedMotion(), calm = useMotion() === 'calm';
   const options = useRef({ selected, reduced: reduced || calm }); options.current = { selected, reduced: reduced || calm };
   const refresh = useRef(() => {});
-  useEffect(() => refresh.current(), [selected, reduced, calm, lang, status]);
+  useLayoutEffect(() => refresh.current(), [selected, reduced, calm, lang, status]);
   useEffect(() => {
     const forceFallback = import.meta.env.DEV && new URLSearchParams(location.search).has('no-webgl');
     let disposed = false;
@@ -118,7 +118,10 @@ export function CampusStage({ lang, selected, onChapter }: { lang: Lang; selecte
           const start = positions[i], end = positions[i + 1] ?? Infinity;
           const enter = Math.min(1, Math.max(0, (y - start + innerHeight * .12) / (innerHeight * .12)));
           const leave = Math.min(1, Math.max(0, (end - innerHeight * .75 - y) / (innerHeight * .25)));
-          document.getElementById(id)?.style.setProperty('--caption-opacity', String(enter * leave));
+          const opacity = enter * leave, value = opacity < .02 ? '0' : opacity.toFixed(3);
+          write(document.getElementById(id), '--caption-opacity', value);
+          // The stage keeps a copy, so each chapter's shade (plates.css) fades with its own copy.
+          write(host.current, `--o-${id}`, value);
         });
         // The opening's layers drift apart at different rates as it scrolls away.
         write(document.getElementById('signal'), '--hero-scroll', Math.min(1, Math.max(0, y / Math.max(1, positions[1] - innerHeight * .75))).toFixed(3));
@@ -133,7 +136,8 @@ export function CampusStage({ lang, selected, onChapter }: { lang: Lang; selecte
       document.querySelectorAll<HTMLElement>('[data-story-step]').forEach(el => { el.dataset.active = String(Number(el.dataset.storyStep) === step); });
     };
     const queue = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); };
-    refresh.current = queue;
+    refresh.current = measure;
+    measure();
     const boot = () => import('./engine').then(async ({ createCampus }) => {
       if (disposed || !host.current) return;
       try {
@@ -151,11 +155,12 @@ export function CampusStage({ lang, selected, onChapter }: { lang: Lang; selecte
     const backstop = forceFallback || saver ? 0 : window.setTimeout(start, 2500);
     const asked = () => { setStatus('loading'); start(); };
     window.addEventListener(LOAD_3D, asked);
-    if (forceFallback || saver) { setStatus('fallback'); measure(); }
+    if (forceFallback || saver) { setStatus('fallback'); }
     else if (document.readyState === 'complete') whenIdle();
     else window.addEventListener('load', whenIdle, { once: true });
     const resize = new ResizeObserver(() => { cancelAnimationFrame(raf); measure(); });
     resize.observe(document.body);
+    document.querySelectorAll<HTMLElement>('.story-section').forEach(section => resize.observe(section));
     window.addEventListener('resize', measure);
     window.addEventListener('scroll', queue, { passive: true });
     return () => {
@@ -168,6 +173,7 @@ export function CampusStage({ lang, selected, onChapter }: { lang: Lang; selecte
   return <div ref={host} className={`campus-stage campus-${status}`} role="group" aria-label={n.stage}>
     {!dataSaver() && <picture><source media="(max-width: 759px)" srcSet={posterMobile} /><img ref={poster} className="campus-poster" src={posterDesktop} alt="" decoding="async" /></picture>}
     <div className="campus-shade" />
+    <div className="plate-shade" aria-hidden="true"><span className="ps-top" /><span className="ps-left" /><span className="ps-right" /><span className="ps-bottom" /></div>
     <div className="hero-shade" />
     <div className="finale-shade" />
     <div className="campus-load" role="status">{status === 'loading' ? guideCopy[lang].loading : ''}</div>

@@ -32,12 +32,20 @@ try {
         const layout = await page.evaluate(chapter => {
           const section = document.getElementById(chapter);
           const card = section.querySelector('.story-detail-card:not([hidden])');
-          const box = card.getBoundingClientRect();
-          return { overflow: document.documentElement.scrollWidth > innerWidth, top: box.top, bottom: box.bottom, gap: box.top - section.querySelector('.story-copy').getBoundingClientRect().bottom, cue: card.querySelector('.model-cue').innerText };
+          const box = card.getBoundingClientRect(), copy = section.querySelector('.story-copy').getBoundingClientRect();
+          return {
+            overflow: document.documentElement.scrollWidth > innerWidth, top: box.top, bottom: box.bottom, gap: box.top - copy.bottom,
+            // Plates sit below the chapter heading, or beside it (plates.css): never over it.
+            apart: box.top >= copy.bottom - 1 || box.left >= copy.right - 1 || box.right <= copy.left + 1,
+            side: box.right <= innerWidth * .4 || box.left >= innerWidth * .6,
+            cue: card.querySelector('.model-cue').innerText,
+          };
         }, chapter);
         assert(!layout.overflow, `Overflow: ${width} ${lang}`);
-        assert(layout.gap >= 80, `Model has no reading space: ${width} ${lang} ${chapter}/${index}: ${JSON.stringify(layout)}`);
-        assert(layout.bottom <= height, `Clipped card: ${width} ${lang}`);
+        assert(layout.apart, `Card covers the heading: ${width} ${lang} ${chapter}/${index}: ${JSON.stringify(layout)}`);
+        // The model needs room: beside a side plate, or between the heading and a plate along the bottom.
+        assert(layout.side || layout.gap >= 80, `Model has no reading space: ${width} ${lang} ${chapter}/${index}: ${JSON.stringify(layout)}`);
+        assert(layout.bottom <= height - 12, `Clipped card: ${width} ${lang} ${chapter}/${index}: ${JSON.stringify(layout)}`);
         assert(layout.cue.length > 20);
       }
     }

@@ -237,40 +237,8 @@ html.is-calm { scroll-behavior:auto }
 /* Opaque once scrolled: at 96% the copy passing under the logo still showed through on phones. */
 .site-header.is-scrolled { backdrop-filter:none; background:#090b09; border-bottom-color:#1d221b }
 
-.story-detail-card.with-brief { grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr) minmax(190px,.72fr); gap:28px; padding:25px 28px }
-.with-brief .card-heading h3 { font-size:clamp(23px,1.9vw,29px) }
-.with-brief .card-explanation>p { font-size:14px; line-height:1.65 }
-.solution-brief { border-left:1px solid #4c6c59; padding-left:24px; display:flex; flex-direction:column; justify-content:center; gap:7px; color:#b9e8d2 }
-.solution-brief .brief-label { font:8px/1.5 var(--font-mono); letter-spacing:.12em; color:#9fb5a6; margin:0 0 3px }
-.solution-brief strong { font:500 clamp(23px,2vw,30px)/1.12 var(--font-display); letter-spacing:-.035em }
-.solution-brief>span { font-size:11px; line-height:1.4; color:#e2e9df }
-.solution-brief small { font-size:10px; line-height:1.5; color:#b8c8bb }
-.solution-brief svg { width:100%; height:28px }
-.solution-brief .brief-review { font-size:9px; line-height:1.4; color:#a9bbab; margin:3px 0 0 }
 .card-actions button { min-height:44px }
 .card-actions>.card-more { display:none }
-@media(max-width:1000px) and (min-width:760px) {
-  .story-detail-card.with-brief { grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:18px }
-  .solution-brief { grid-column:1/-1; border-left:0; border-top:1px solid #4c6c59; padding:12px 0 0; display:grid; grid-template-columns:1fr 1fr; gap:5px 20px }
-  .solution-brief .brief-label,.solution-brief svg,.solution-brief .brief-review { display:none }
-  .solution-brief strong { grid-row:span 2 }
-}
-@media(max-width:759px) {
-  .story-detail-card.with-brief { grid-template-columns:1fr; gap:10px; padding:16px 18px }
-  .with-brief .card-heading h3 { font-size:21px }
-  .with-brief .card-explanation>p { font-size:12px; line-height:1.5 }
-  .solution-brief { border-left:0; border-top:1px solid #4c6c59; padding:10px 0 0; display:grid; grid-template-columns:1fr 1fr; gap:4px 12px }
-  .solution-brief .brief-label { grid-column:1/-1; font-size:7px; margin:0 }
-  .solution-brief strong { font-size:23px; grid-row:span 2; align-self:center }
-  .solution-brief>span,.solution-brief small { font-size:9px }
-  .solution-brief svg,.solution-brief .brief-review { display:none }
-  .lang-hi .with-brief .card-heading h3,.lang-te .with-brief .card-heading h3 { font-size:19px }
-}
-@media(max-height:700px) and (max-width:759px) {
-  .with-brief .card-heading h3 { font-size:19px }
-  .with-brief .card-explanation>p { font-size:11px }
-  .story-detail-card.with-brief { gap:6px; padding:12px 16px }
-}
 
 /* Reading aids share the scene's panel so they remain connected to its explanation. */
 .hero-paths { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px 30px; margin-top:26px }
@@ -283,7 +251,7 @@ html.is-calm { scroll-behavior:auto }
 .campus-ready ~ .campus-story .hero-paths::before,.campus-ready ~ .campus-story .story-controls-hint::before { content:''; position:absolute; inset:-16px -56px; z-index:-1; border-radius:50%; background:radial-gradient(closest-side,#090b09eb 45%,#090b0900); pointer-events:none }
 .story-fallback-note { display:none }
 .campus-fallback ~ .campus-story .story-fallback-note { display:block; margin:20px auto 0; max-width:480px; color:#d8c4a9; font-size:13px }
-.story-detail-card,.story-detail-card.with-brief { column-gap:28px; row-gap:18px; padding-top:18px }
+.story-detail-card { column-gap:28px; row-gap:18px; padding-top:18px }
 .model-cue { grid-column:1/-1; display:flex; gap:10px; align-items:center; padding-bottom:12px; border-bottom:1px solid #536047; color:#dce2d4; font-size:12px; line-height:1.5 }
 .model-cue>svg { flex:none; color:#e5af7c }
 .model-cue b { font:9px/1.6 var(--font-mono); letter-spacing:.09em; color:#b3bda7; margin-right:14px; white-space:nowrap }
@@ -292,8 +260,6 @@ html.is-calm { scroll-behavior:auto }
 .card-actions button[data-scene-focus=previous] { min-width:44px; justify-content:center; border:1px solid #667258; border-radius:6px }
 .card-actions button:disabled { opacity:.35; cursor:default }
 .card-actions button:disabled:hover { color:inherit; border-color:#667258 }
-.solution-brief small { font-size:11px; line-height:1.55 }
-.solution-brief .brief-label,.solution-brief .brief-review { font-size:10px }
 .contact-prepare { margin:18px auto 0; max-width:620px; color:#c6cdbd; font-size:13px; line-height:1.6 }
 .contact-context { margin:24px auto 0; max-width:760px; padding:16px; border:1px solid #48533d; border-radius:8px; text-align:left }
 .contact-context>p { color:#bdc9b1; font-size:12px; margin:0 0 10px }
@@ -323,15 +289,13 @@ html.is-calm { scroll-behavior:auto }
   .hero-paths { gap:6px 22px; margin-top:20px }
   .hero-shortcut,.hero-paths .story-begin { font-size:12px }
   .story-controls-hint { font-size:11px; max-width:290px }
-  .story-detail-card,.story-detail-card.with-brief { gap:10px; padding:14px 18px }
+  .story-detail-card { gap:10px; padding:14px 18px }
   .model-cue { font-size:11px; gap:8px; padding-bottom:9px }
   .model-cue b { font-size:8px; margin-right:8px }
-  .card-heading h3,.with-brief .card-heading h3 { font-size:21px }
-  .card-explanation>p,.with-brief .card-explanation>p { font-size:12px; line-height:1.55 }
+  .card-heading h3 { font-size:21px }
+  .card-explanation>p { font-size:12px; line-height:1.55 }
   .card-actions { gap:8px 14px; margin-top:8px }
   .card-actions button { font-size:11px }
-  .solution-brief small,.solution-brief>span { font-size:10px }
-  .solution-brief .brief-label { font-size:8px }
   .story-resources { grid-template-columns:1fr }
   .story-resources button { padding:18px }
   .contact-tools { margin-top:38px }
@@ -339,12 +303,12 @@ html.is-calm { scroll-behavior:auto }
   .contact-prepare { font-size:12px }
 }
 @media(max-height:740px) and (max-width:759px) {
-  .story-detail-card,.story-detail-card.with-brief { gap:8px; padding:12px 14px }
-  .card-heading h3,.with-brief .card-heading h3 { font-size:18px }
-  .lang-hi .card-heading h3,.lang-te .card-heading h3,.lang-hi .with-brief .card-heading h3,.lang-te .with-brief .card-heading h3 { font-size:17px }
+  .story-detail-card { gap:8px; padding:12px 14px }
+  .card-heading h3 { font-size:18px }
+  .lang-hi .card-heading h3,.lang-te .card-heading h3 { font-size:17px }
   .card-heading { position:relative; padding-right:0 }
   .card-kicker { margin-bottom:4px }
-  .card-progress,.with-brief .card-progress { display:none }
+  .card-progress { display:none }
   .model-cue { font-size:10px }
 }
 /* Short landscape screens need ordinary document flow to keep every control reachable. */
@@ -354,7 +318,7 @@ html.is-calm { scroll-behavior:auto }
   .story-card-deck { position:relative; left:auto; bottom:auto; transform:none; width:100%; margin-top:180px }
   .story-detail-card { margin-bottom:18px; animation:none }
   .campus-story .story-copy,.campus-story .story-card-deck { opacity:1 }
-  .card-progress,.with-brief .card-progress,.card-actions [data-scene-focus] { display:none }
+  .card-progress,.card-actions [data-scene-focus] { display:none }
   .campus-story .opening .story-sticky { height:auto; min-height:100svh; padding-top:100px; padding-bottom:50px }
 }
 

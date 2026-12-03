@@ -11,6 +11,7 @@ import { createRackFocus } from './rackFocus';
 import { createLife } from './life';
 import { createAnnotations, type Vec } from './annotate';
 import './scene.css';
+import './plates.css';
 
 // A fluorescent tube's ignition: two failed strikes, a dim catch, then full light. [seconds, level]
 const IGNITION: [number, number][] = [[0, 0], [.05, .85], [.1, .04], [.19, .62], [.24, 0], [.38, .4], [.45, .12], [.56, 1]];
@@ -66,7 +67,7 @@ export async function createCampus(host: HTMLElement, onReady: () => void, onFai
   ao.kernelRadius = .65; ao.minDistance = .0004; ao.maxDistance = .055;
   composer.addPass(ao);
   // Only emissive lamps and signal orange cross the threshold, so the glow stays on the lights.
-  const bloom = new UnrealBloomPass(new T.Vector2(512, 512), .4, .35, 1.05);
+  const bloom = new UnrealBloomPass(new T.Vector2(512, 512), .23, .28, 1.15);
   composer.addPass(bloom);
   const output = new OutputPass(); composer.addPass(output);
   phase('passes');
@@ -83,8 +84,8 @@ export async function createCampus(host: HTMLElement, onReady: () => void, onFai
   const highlightedStock: T.MeshStandardMaterial[] = [];
   model.selectedStock.traverse(o => { if (o instanceof T.Mesh && o.material === model.materials.carton) { o.material = model.materials.carton.clone(); highlightedStock.push(o.material); } });
   const stockColor = new T.Color('#c9b795'), activeColor = new T.Color('#ee6621');
-  scene.add(new T.HemisphereLight('#d7e4e0', '#61523f', 1.15));
-  const sun = new T.DirectionalLight('#ffead3', 2.7); sun.position.set(-12, 32, 14); sun.castShadow = true;
+  scene.add(new T.HemisphereLight('#dfedfa', '#797369', 1.4));
+  const sun = new T.DirectionalLight('#fff0db', 2.4); sun.position.set(-12, 32, 14); sun.castShadow = true;
   let low = lowTier();
   sun.shadow.mapSize.setScalar(low ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -29, right: 29, top: 29, bottom: -29, near: 1, far: 90 });
   sun.shadow.bias = -.0003; sun.shadow.normalBias = .035; sun.shadow.radius = 3;
@@ -190,7 +191,7 @@ export async function createCampus(host: HTMLElement, onReady: () => void, onFai
   const labelWidths = new Map<HTMLElement, number>(), labelHeights = new Map<HTMLElement, number>();
   let state: TimelineState = sampleTimeline(0);
   const cameraTarget = new T.Vector3(), cameraGoal = new T.Vector3(), targetGoal = new T.Vector3();
-  let cameraScale = state.scale, cameraOffset = 0, cameraInitialized = false, settling = false;
+  let cameraScale = state.scale, cameraOffset = 0, horizontalOffset = 0, cameraInitialized = false, settling = false;
   const projected = new T.Vector3(); const tangent = new T.Vector3();
   const labels = [...host.querySelectorAll<HTMLElement>('[data-anchor]')];
   const caption = host.querySelector<HTMLElement>('[data-decision-caption]');
@@ -200,14 +201,14 @@ export async function createCampus(host: HTMLElement, onReady: () => void, onFai
   // An unplugged battery under 20% drops to the low tier too (where the Battery API exists).
   (navigator as Navigator & { getBattery?: () => Promise<{ charging: boolean; level: number }> }).getBattery?.().then(b => {
     if (b.charging || b.level > .2 || stopped) return;
-    low = true; highQuality = false; ao.enabled = bloom.enabled = false; renderer.setPixelRatio(1); renderer.setSize(width, height); dirty = true;
+    low = true; highQuality = false; resize();
   }).catch(() => {});
   let slowFrames = 0;
   function resize() {
     width = host.clientWidth; height = host.clientHeight; mobile = width < 760;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, !highQuality ? 1 : mobile ? 1.25 : 1.5));
     renderer.setSize(width, height); dirty = true;
-    composerRatio = Math.min(window.devicePixelRatio, mobile ? 1 : 1.25);
+    composerRatio = Math.min(window.devicePixelRatio, mobile || !highQuality ? 1 : 1.25);
     composer.setPixelRatio(composerRatio);
     composer.setSize(width, height);
     annotations.resize(width, height);
@@ -215,7 +216,7 @@ export async function createCampus(host: HTMLElement, onReady: () => void, onFai
     ao.enabled = bloom.enabled = !mobile && highQuality;
     labelWidths.clear(); labelHeights.clear();
   }
-  function projectLabels(safeTop: number) {
+  function projectLabels(safeTop: number, safeBottom: number) {
     labels.forEach(label => {
       const anchor = label.dataset.anchor!;
       const facility = anchor as Facility;
@@ -229,7 +230,7 @@ export async function createCampus(host: HTMLElement, onReady: () => void, onFai
       projected.set(...point).project(camera);
       const x = (projected.x + 1) / 2 * width, y = (1 - projected.y) / 2 * height - (over ? (labelHeights.get(label) ?? 56) + 26 : 0);
       // Labels stay rendered so CSS can draw them in and out; widths are measured once per showing.
-      const shown = show && x >= 20 && x <= width - 40 && y >= safeTop && y <= height - 60;
+      const shown = show && x >= 20 && x <= width - 40 && y >= safeTop && y <= Math.min(height - 60, safeBottom - (labelHeights.get(label) ?? 48));
       if (label.dataset.shown !== String(shown)) {
         label.dataset.shown = String(shown); label.setAttribute('aria-hidden', String(!shown));
         if (shown) { labelWidths.set(label, label.offsetWidth); labelHeights.set(label, label.offsetHeight); }
@@ -272,15 +273,28 @@ export async function createCampus(host: HTMLElement, onReady: () => void, onFai
     host.dataset.lights = igniting ? 'igniting' : 'on';
     model.materials.signal.emissiveIntensity = reduced ? 2 : 2 * (1 + .3 * Math.sin(ambientTime * 2.4) * state.ambient);
     cameraGoal.set(...state.position); targetGoal.set(...state.target);
-    // Frame the subject in the space between the heading and the reading card.
-    const section = document.getElementById(['signal', 'warehouse', 'problems', 'forecast', 'decide', 'contact'][state.chapter]);
+    // Frame the subject in the open side of the chapter's composition (plates.css): beside a plate on
+    // the left or the right, or between the heading and a plate docked along the bottom.
+    const chapters = ['signal', 'warehouse', 'problems', 'forecast', 'decide', 'contact'];
+    const section = document.getElementById(chapters[state.chapter]);
     const heading = section?.querySelector('.story-copy')?.getBoundingClientRect();
     const card = section?.querySelector('.story-card-deck')?.getBoundingClientRect();
+    // CampusStage fades each chapter's copy (--caption-opacity): the next chapter's plate arrives
+    // before its chapter begins, and the current one leaves before it ends.
+    const opacityOf = (el: HTMLElement | null | undefined, fallback: number) => { const v = el?.style.getPropertyValue('--caption-opacity'); return v ? Number(v) : fallback; };
+    const upcoming = document.getElementById(chapters[state.chapter + 1] ?? '');
+    const arriving = opacityOf(upcoming, 0), reading = opacityOf(section, 1);
+    const nextCard = arriving > 0 ? upcoming?.querySelector('.story-card-deck')?.getBoundingClientRect() : undefined;
     const top = heading ? Math.max(height * .2, Math.min(height * .38, heading.bottom + 16)) : height * .25;
-    const bottom = card ? Math.max(top + 100, card.top - 12) : height * .8;
-    let centerY = (top + bottom) / 2;
-    const framing = mobile ? Math.max(1.35, height / Math.max(180, bottom - top) * .48) : 1;
-    let scale = state.scale * framing;
+    const railLeft = !!card && card.width > 0 && card.right < width / 2;
+    const railRight = !!card && card.width > 0 && card.left > width / 2;
+    const sideRail = railLeft || railRight;
+    const free = card ? (railLeft ? width - card.right : railRight ? card.left : width) : width;
+    const bottom = sideRail ? height - 40 : card ? Math.max(top + 100, card.top - 12) : height * .8;
+    let centerY = sideRail ? height * .59 : (top + bottom) / 2;
+    // Phones always fit the band above the sheet; wider screens pull back only when a bottom plate leaves a short band.
+    const framing = mobile ? Math.max(1.35, height / Math.max(180, bottom - top) * .48) : card ? Math.max(1, height * .44 / Math.max(180, bottom - top)) : 1;
+    let scale = state.scale * (sideRail ? Math.max(.92, 1.48 * height / free) : framing);
     // The opening and the closing share one wide shot: low under the headline, high above the invitation.
     if (state.hero > 0) {
       const frame = heroFrame(width, height, state.chapter === 0 && heading ? heading.bottom : null);
@@ -296,8 +310,14 @@ export async function createCampus(host: HTMLElement, onReady: () => void, onFai
     cameraScale += (scale - cameraScale) * ease;
     const offsetGoal = height / 2 - centerY;
     cameraOffset += (offsetGoal - cameraOffset) * ease;
+    // The warehouse slides away from the plate: right of a left plate, left of a right one. It starts
+    // moving as the next chapter's plate fades in, so the two never share the same side of the screen.
+    const plateShift = (box?: DOMRect) => !box || box.width === 0 ? 0 : box.right < width / 2 ? -(box.right + 12) / 2 : box.left > width / 2 ? (width - box.left + 12) / 2 : 0;
+    const shift = mix(plateShift(card), plateShift(nextCard), arriving);
+    const horizontalGoal = !poster ? shift * (1 - state.hero) * (1 - state.finale) : 0;
+    horizontalOffset += (horizontalGoal - horizontalOffset) * ease;
     cameraInitialized = true;
-    settling = basePosition.distanceTo(cameraGoal) > .01 || cameraTarget.distanceTo(targetGoal) > .01 || Math.abs(scale - cameraScale) > .01 || Math.abs(cameraOffset - offsetGoal) > .1;
+    settling = basePosition.distanceTo(cameraGoal) > .01 || cameraTarget.distanceTo(targetGoal) > .01 || Math.abs(scale - cameraScale) > .01 || Math.abs(cameraOffset - offsetGoal) > .1 || Math.abs(horizontalOffset - horizontalGoal) > .1;
     const step = Math.min(dt, 1 / 30), goalX = reduced ? 0 : aimX, goalY = reduced ? 0 : aimY;
     swayVX += ((goalX - swayX) * 24 - swayVX * 9) * step; swayVY += ((goalY - swayY) * 24 - swayVY * 9) * step;
     swayX += swayVX * step; swayY += swayVY * step;
@@ -309,7 +329,7 @@ export async function createCampus(host: HTMLElement, onReady: () => void, onFai
     camera.position.copy(cameraTarget).add(orbit);
     camera.lookAt(cameraTarget);
     camera.aspect = width / height;
-    camera.setViewOffset(width, height, 0, cameraOffset, width, height);
+    camera.setViewOffset(width, height, horizontalOffset, cameraOffset, width, height);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     // X-ray lens: follows a mouse over the roof; otherwise a short demo visits A2, A3 and A4
@@ -394,7 +414,7 @@ export async function createCampus(host: HTMLElement, onReady: () => void, onFai
     ghost.visible = showTransfer > .3;
     if (ghost.visible) { model.transferCurve.getPointAt(Math.min(1, transferT * 1.25), ghost.position); ghostMaterial.opacity = .75 * showTransfer; }
     for (const [name, outline] of Object.entries(model.outlines)) outline.visible = state.label === 'warehouse' && state.progress < 1.4 && name === selected;
-    projectLabels(Math.max(88, (heading?.bottom ?? 80) + 10));
+    projectLabels(Math.max(88, (heading?.bottom ?? 80) + 10), bottom);
     // Data panels: one per problem/solution beat, scrubbed by progress through the beat.
     let panel: string | null = null, panelAnchor = A2, panelT = 0;
     if (state.label === 'problem') { panel = ['gap', 'out', 'slow'][state.problemStep]; panelAnchor = state.problemStep === 2 ? A4 : A2; panelT = beatT(2, 3, state.problemStep); }
@@ -402,13 +422,17 @@ export async function createCampus(host: HTMLElement, onReady: () => void, onFai
       const beat = state.solutionStep;
       panel = ['forecast', 'order', 'transfer', 'markdown'][beat - 1]; panelAnchor = beat === 3 ? A3 : beat === 4 ? A4 : A2; panelT = beatT(3, 5, beat);
     }
-    annotations.panel(camera, panel, panelAnchor, panelT, Math.max(88, (heading?.bottom ?? 80) + 12), card ? card.top - 12 : height - 60);
+    // A panel belongs to its scene's reading: it leaves with the chapter's copy, before the next heading arrives.
+    if (reading < .35) panel = null;
+    // Beside a side plate the data panel docks on the opposite edge, aligned with the chapter heading.
+    annotations.panel(camera, panel, panelAnchor, panelT, Math.max(88, (heading?.bottom ?? 80) + 12), bottom, railLeft ? 'right' : railRight ? 'left' : null, heading?.left ?? 28);
     annotations.racks(camera, rackAnchors, lensR > 0 && lensRack >= 0 ? { x: lensX, y: lensY, r: lensR, rack: lensRack } : state.label === 'warehouse' && state.progress >= 1.43 ? 'all' : 'off', Math.max(88, (heading?.bottom ?? 80) + 8));
-    annotations.sources(camera, SOURCES, showConnect, Math.max(88, (heading?.bottom ?? 80) + 12), card ? card.top - 14 : height - 40);
+    annotations.sources(camera, SOURCES, showConnect, Math.max(88, (heading?.bottom ?? 80) + 12), bottom);
     host.dataset.lens = lensR > 0 ? String(lensRack) : 'off';
     host.dataset.panel = panel ?? 'none';
     const before = performance.now(); renderer.info.reset(); renderer.info.autoReset = false; composer.render();
     if (poster) (window as Window & { __posterFrame?: string }).__posterFrame = renderer.domElement.toDataURL('image/png');
+    dirty = false;
     const renderMs = performance.now() - before;
     renderedFrames++;
     // Ready means drawn, whichever path scheduled the frame (first request, tab revealed, resize).
@@ -416,7 +440,7 @@ export async function createCampus(host: HTMLElement, onReady: () => void, onFai
     // Ignore shader compilation; drop the extra AO pass on slower hosts, retaining direct shadows.
     if (renderedFrames > 5) { totalFrameMs += renderMs; measuredFrames++; }
     if (measuredFrames === 60 && totalFrameMs / measuredFrames > 14 && highQuality) {
-      highQuality = false; ao.enabled = bloom.enabled = false; totalFrameMs = 0; measuredFrames = 0;
+      highQuality = false; resize(); totalFrameMs = 0; measuredFrames = 0;
     }
     host.dataset.chapter = String(state.chapter);
     host.dataset.progress = progress.toFixed(3);
@@ -429,7 +453,6 @@ export async function createCampus(host: HTMLElement, onReady: () => void, onFai
     host.dataset.quality = ao.enabled ? 'enhanced' : 'standard';
     host.dataset.tier = low ? 'low' : 'high';
     host.dataset.ambient = state.ambient.toFixed(2);
-    dirty = false;
   }
   const disarm = () => { clearTimeout(watchdog); watchdog = 0; };
   const fail = () => { stopped = true; cancelAnimationFrame(raf); disarm(); onFailure(); };

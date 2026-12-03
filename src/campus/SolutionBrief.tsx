@@ -25,7 +25,8 @@ export const solutionCards: Record<Lang, [string, string, string][]> = {
   ],
 };
 
-const briefs = {
+/** The illustrative plan behind each SANKET scene: what it is about, the figure and how it was reached. */
+export const briefs = {
   en: {
     label: 'ILLUSTRATIVE PLAN', review: 'Your team reviews. Your team decides.',
     values: ['Sales + stock', '1,200 units', 'Order 800', 'Transfer 360', '12% in week 8'],
@@ -48,18 +49,3 @@ const briefs = {
     forecast: 'నాలుగు వారాల డిమాండ్ ఉదాహరణ',
   },
 };
-
-export function SolutionBrief({ step, lang }: { step: number; lang: Lang }) {
-  const copy = briefs[lang];
-  return <aside className="solution-brief" aria-label={copy.label}>
-    <p className="brief-label">{copy.label}</p>
-    <strong>{copy.values[step]}</strong>
-    <span>{copy.names[step]}</span>
-    {step === 1 && <svg viewBox="0 0 220 35" role="img" aria-label={copy.forecast}>
-      <path d="M0 30H220M0 10H220" stroke="currentColor" opacity=".15" />
-      <path d="M1 28L32 25L62 27L94 19L124 21L155 12L187 14L219 3" fill="none" stroke="currentColor" strokeWidth="2" />
-    </svg>}
-    <small>{copy.notes[step]}</small>
-    <p className="brief-review">{copy.review}</p>
-  </aside>;
-}
